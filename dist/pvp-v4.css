@@ -418,7 +418,9 @@ img.px{image-rendering:auto}
 .lb-row .up{color:#9ef0c8;font-weight:800}.lb-row .dn{color:#ff7b6b;font-weight:800}
 @media (max-width:560px){.lb-row{grid-template-columns:28px minmax(0,1.3fr) minmax(0,1fr) 44px;font-size:12px}.lb-row>span:nth-child(4),.lb-row>span:nth-child(6){display:none}}
 /* v17: five abilities (Mega Shot spans the row) */
-.pv-mgrid .pv-mv.mega{grid-column:1/-1;border-color:#ffd84a;background:linear-gradient(90deg,#1c1530,#0a0d17)}
+.pv-mgrid .pv-mv.mega{border-color:#ffd84a;background:linear-gradient(90deg,#1c1530,#0a0d17)}
+.pv-mgrid{grid-auto-rows:1fr}.pv-mgrid .pv-mv{min-width:0}.pv-mgrid .pv-mv[data-k=asc]{grid-column:1/-1}
+.pv-mgrid .pv-mv.mega .mv-e,.pv-mgrid .pv-mv[data-k=orb] .mv-e{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pv-mv.mega .mv-ty{background:#ffd84a;color:#14161f;text-shadow:none}
 .pv-mv.mega.cool{opacity:.6}
 .pv-note .kit{display:block;margin:6px 0;line-height:1.55}

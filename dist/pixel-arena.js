@@ -560,6 +560,12 @@ function createRenderer(canvas, arena) {
     }
     if (strikeK > 0.4 && wh) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (strikeK - 0.4) * 0.9; blit(wh, X + ox, Y + oy, dw, dh, flip, sx, sy, rot); ctx.restore(); } // flash as the blow lands
     ctx.filter = 'none'; ctx.globalAlpha = 1;
+    if (window.PMOrb && !opt.faint) { // the Spirit Orb flies round it; brighter and bigger as it charges
+      const ob = (f.ob ?? 30) / 100, an = now * 1.5 + i * 2.1, depth = Math.sin(an), R0 = Math.max(dw, dh * 0.6); // it flies round and round them, in its element's colour
+      const ox2 = Math.cos(an) * R0 * 0.75, oy2 = -dh * 0.62 + depth * dh * 0.1 + Math.sin(now * 3.1 + i) * 4 * U, r0 = Math.max(10 * U, dh * (0.13 + ob * 0.05)) * (0.85 + 0.15 * depth);
+      ctx.save(); ctx.globalAlpha = depth < -0.3 ? 0.7 : 1; window.PMOrb.draw(ctx, X + ox + ox2, Y + oy + oy2, r0, opt.type || f.ty, opt.now, i * 3.7, ob); ctx.restore();
+      if (ob >= 1 && Math.random() < 0.25) part((X + ox + ox2 + (Math.random() - 0.5) * dw * 0.3) / Z, (Y + oy - dh * 0.86) / Z, 0, -20, 0.5, '#ffffff', 1, 0); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     statusFx(f, X + ox, Y + oy, dw, dh, now);
     if (f.g) { // shield bubble: stronger shields glow brighter
       const sx2 = Math.round(X), sy2 = Math.round(Y - dh / 2 + oy), rr = Math.round(dw * 0.62), a2 = 0.25 + (f.sh || 70) / 200;
@@ -678,10 +684,6 @@ function createRenderer(canvas, arena) {
       ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.arc(X - r * 0.32, oy - r * 0.32, r * 0.32, 0, 6.283); ctx.fill();
       if (Math.random() < 0.5) part(X / Z + (Math.random() - 0.5) * r / Z * 2, oy / Z, (Math.random() - 0.5) * 10, -14, 0.5, Math.random() < 0.5 ? col : rim, 1);
     }
-    if (window.PMOrb && !opt.faint) { // the Spirit Orb hovers beside it, circling its shoulders; brighter and bigger as it charges
-      const ob = (f.ob ?? 30) / 100, d0 = f.fx < 0 ? -1 : 1, ox2 = -d0 * dw * 0.5 + Math.sin(now * 0.8 + i) * dw * 0.05, oy2 = Math.sin(now * 2 + i) * 5 * U; // just behind its shoulder
-      window.PMOrb.draw(ctx, X + ox + ox2, Y + oy - dh * 0.82 + oy2, dw * (0.08 + ob * 0.05), opt.type, opt.now, i * 3.7, ob);
-      if (ob >= 1 && Math.random() < 0.25) part((X + ox + ox2 + (Math.random() - 0.5) * dw * 0.3) / Z, (Y + oy - dh * 0.86) / Z, 0, -20, 0.5, '#ffffff', 1, 0); }
     ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   function glowAt(x, y, r, col, a) { const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }

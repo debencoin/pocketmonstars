@@ -377,9 +377,9 @@ function buildMoves(meSid, foeSid) {
     { k: 'sp', n: sp.special, ty: sp.type, c: '⚡' + ss.cost, e: effTxt },
     { k: 'dash', n: sp.kit.dash.name, ty: 'NORMAL', c: 'Dash', e: sp.kit.dash.note },
     { k: 'guard', n: sp.kit.guard.name, ty: 'NORMAL', c: 'Guard', e: sp.kit.guard.note },
-    { k: 'mega', n: sp.kit.mega.name, ty: sp.type, c: 'MEGA', e: 'Mega Shot · ' + sp.kit.mega.note + ' Needs a full ULT meter.' },
+    { k: 'mega', n: sp.kit.mega.name, ty: sp.type, c: 'MEGA', e: sp.kit.mega.note + ' Needs a full ULT meter.' },
   ];
-  cards.push({ k: 'orb', n: Sim.orbName(sp.type), ty: sp.type, c: 'ORB', e: 'Spirit Orb · the orb of ancient intelligence beside your Monstar. It charges through the fight (faster as you land blows); release it for a critical hit with your element.' });
+  cards.push({ k: 'orb', n: Sim.orbName(sp.type), ty: sp.type, c: 'ORB', e: 'Charges as you fight. Release for a critical hit.' });
   if (sp.aura) cards.push({ k: 'asc', n: 'Aura Ascend', ty: sp.type, c: 'AURA', e: 'Power up into your Aura form for a while (stronger and faster), then back to normal. Forms: I gold Lv3, II purple Lv10, III green Lv25, IV red Lv50, V white Lv80.' });
   q('pvAsk').textContent = sp.name.toUpperCase();
   q('pvMGrid').innerHTML = cards.map((c, i) => `<button class="pv-mv${c.k === 'mega' || c.k === 'orb' ? ' mega' : ''}" data-k="${c.k}" style="--tc:${TYPE_COL[c.ty] || '#888'}"><span class="mv-n">${esc(c.n)}</span><span class="mv-k">${i + 1}</span>
