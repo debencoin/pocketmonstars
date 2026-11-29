@@ -361,6 +361,8 @@ function createRenderer(canvas, arena) {
     if (ev.type === 'guard') { const f = snap.f[ev.side]; if (!f) return; say(f.x * K, f.y * K - 46, (ev.name || 'GUARD').toUpperCase(), GUARD_COL[ev.k] || '#48d0ff', 1.2, 5); if (ev.k === 'barrier') wave(f.x * K, f.y * K, '#48d0ff', 140); return; }
     if (ev.type === 'blocked') { const v = snap.f[ev.victim]; if (!v) return; say(v.x * K, v.y * K - 30, ev.guard === 'reflect' ? 'REFLECTED!' : 'BLOCKED!', '#48d0ff', 1.1, 7); wave(v.x * K, v.y * K - 6, '#48d0ff', 70); star(v.x * K, v.y * K - 10, '#bfefff', 50, 12); return; }
     if (ev.type === 'status') { const f = snap.f[ev.side]; if (f) say(f.x * K, f.y * K - 44, ev.label, STATUS_COL[ev.k] || '#ffffff', 1.3, 5); return; }
+    if (ev.type === 'orb') { const f = snap.f[ev.side]; banner = { txt: (ev.name || 'SPIRIT ORB').toUpperCase(), t: 1.5, side: ev.side }; flash = Math.max(flash, 0.3);
+      if (f) { say(f.x * K, f.y * K - 70, 'SPIRIT ORB RELEASED!', '#bff6ff', 1.4, 8); wave(f.x * K, f.y * K + 6, '#5ad8ff', 150); } return; }
     if (ev.type === 'skybreak') { const X0 = ev.x * K * Z, Y0 = ev.y * K * Z + 22 * U; fx.push({ k: 'skyb', x: X0, y: Y0, life: 1.1, max: 1.1, seed: Math.random() * 9 });
       say(ev.x * K, ev.y * K - 60, 'SKYBREAK EDICT', '#bff6ff', 1.6, 9); flash = Math.max(flash, 0.55); shake = Math.max(shake, 0.5); wave(ev.x * K, ev.y * K + 6, '#7ae8ff', 260); wave(ev.x * K, ev.y * K + 6, '#ffd86a', 190); return; }
     if (ev.type === 'gravestar') { const X0 = ev.x * K * Z, Y0 = ev.y * K * Z + 22 * U; { const L = 2.55 / (snap.gs || 0.5) + 0.4; fx.push({ k: 'gstar', x: X0, y: Y0, life: L, max: L, hit: L - 0.4, seed: Math.random() * 9 }); }
@@ -676,6 +678,10 @@ function createRenderer(canvas, arena) {
       ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.arc(X - r * 0.32, oy - r * 0.32, r * 0.32, 0, 6.283); ctx.fill();
       if (Math.random() < 0.5) part(X / Z + (Math.random() - 0.5) * r / Z * 2, oy / Z, (Math.random() - 0.5) * 10, -14, 0.5, Math.random() < 0.5 ? col : rim, 1);
     }
+    if (window.PMOrb && !opt.faint) { // the Spirit Orb hovers beside it, circling its shoulders; brighter and bigger as it charges
+      const ob = (f.ob ?? 30) / 100, d0 = f.fx < 0 ? -1 : 1, ox2 = -d0 * dw * 0.5 + Math.sin(now * 0.8 + i) * dw * 0.05, oy2 = Math.sin(now * 2 + i) * 5 * U; // just behind its shoulder
+      window.PMOrb.draw(ctx, X + ox + ox2, Y + oy - dh * 0.82 + oy2, dw * (0.08 + ob * 0.05), opt.type, opt.now, i * 3.7, ob);
+      if (ob >= 1 && Math.random() < 0.25) part((X + ox + ox2 + (Math.random() - 0.5) * dw * 0.3) / Z, (Y + oy - dh * 0.86) / Z, 0, -20, 0.5, '#ffffff', 1, 0); }
     ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   function glowAt(x, y, r, col, a) { const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
@@ -1028,7 +1034,25 @@ function createRenderer(canvas, arena) {
         ctx.restore(); if (u < 0.15) flash = Math.max(flash, 0.3); } }
     LOG(); return true;
   }
+  function orbBlast(e, lt, now) { // the Spirit Orb flies at the rival, swelling, then bursts: a sphere of light, rings flung outward, lightning
+    const S2 = STY.strike, ty = e.ty, [c1, c2] = window.PMOrb?.colors(ty) || ['#b07aff', '#ffffff'], x0 = e.x * K * Z, y0 = (e.y * K - 60) * Z, x1 = (e.gx || e.x) * K * Z, y1 = ((e.gy || e.y) * K - 20) * Z;
+    FULL();
+    if (lt < S2.hitAt) { const u = Math.max(0, Math.min(1, (lt - 0.25) / (S2.hitAt - 0.25))), x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 50 * U;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 1; k <= 6; k++) { const v = Math.max(0, u - k * 0.04); ctx.globalAlpha = 0.18 * (1 - k / 7); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * v, y0 + (y1 - y0) * v - Math.sin(v * Math.PI) * 50 * U, (18 + u * 10) * U, 0, 7); ctx.fill(); } ctx.restore();
+      window.PMOrb?.draw(ctx, x, y, (16 + u * 12) * U, ty, now, e.id || 0, 1); }
+    else { const u = Math.min(1, (lt - S2.hitAt) / (S2.dur - S2.hitAt));
+      window.PMEnergy?.burst(ctx, x1, y1, (200 + u * 120) * U, c1, c2, u, now);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for (let k = 0; k < 3; k++) { const R = (40 + u * (180 + k * 60)) * U; ctx.globalAlpha = (1 - u) * (0.9 - k * 0.2); ctx.strokeStyle = k === 1 ? '#5ad8ff' : c1; ctx.lineWidth = (8 - k * 2) * U * (1 - u) + 1;
+        ctx.beginPath(); ctx.ellipse(x1, y1, R, R * (0.35 + k * 0.2), k * 0.7 + u, 0, 6.283); ctx.stroke(); }
+      if (u < 0.6) { ctx.globalAlpha = 1 - u / 0.6; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2 * U;
+        for (let k = 0; k < 9; k++) { const a = k * 0.7 + (e.id || 0), L = (90 + Math.random() * 120) * U; let px2 = x1, py2 = y1; ctx.beginPath(); ctx.moveTo(px2, py2);
+          for (let j = 1; j <= 5; j++) { px2 = x1 + Math.cos(a) * L * j / 5 + (Math.random() - 0.5) * 16 * U; py2 = y1 + Math.sin(a) * L * j / 5 * 0.6 + (Math.random() - 0.5) * 12 * U; ctx.lineTo(px2, py2); } ctx.stroke(); } }
+      ctx.restore(); if (u < 0.12) { flash = Math.max(flash, 0.55); shake = Math.max(shake, 0.55); } }
+    LOG();
+  }
   function effect(e, lt, now) {
+    if (e.ob) { orbBlast(e, lt, now); return; }
     if (e.eb) { enkiBlast(e, lt, now); return; }
     if (window.PMEnergy && e.st === 'strike' && !(e.fg || e.iw || e.hb || e.tw || e.ls || e.hs || e.bs)) { // a ground strike: a 3D eruption of the Monstar's element under the rival
       const S2 = STY.strike, gx = (e.gx || e.x) * K * Z, gy = ((e.gy || e.y) * K + 6) * Z, r = (e.ra || S2.radius) * K * Z, pl = palFor(e.ty, e.sid), c1 = NEWCOL[NAMES[e.sid]] || pl[1];
@@ -1223,7 +1247,7 @@ function createRenderer(canvas, arena) {
         const bx = pk.x * K, by = pk.y * K - 6 + Math.sin(now / 250) * 2;
         ellipse(bx, pk.y * K + 4, 6, 2, '#00000044'); disc(bx, by, 7, '#ff5aa8'); disc(bx - 2, by - 2, 4, '#ff9cd8'); px(bx - 1, by - 4, 2, 7, '#ffffff'); px(bx - 4, by - 1, 8, 2, '#ffffff');
       }
-      for (const e of cur.e || []) if (e.st === 'strike' && e.t + lagged >= 0) effect(e, e.t + lagged, now);
+      for (const e of cur.e || []) if (e.st === 'strike' && !e.ob && e.t + lagged >= 0) effect(e, e.t + lagged, now);
       full();
       // squad matches: the teammates and rivals not being controlled are drawn too (cur.x)
       const list = cur.f.map((f, i) => ({ f, p: prev?.f?.[i], i, you: i === view.you, extra: false }));
@@ -1238,7 +1262,7 @@ function createRenderer(canvas, arena) {
       if (view.capture) captureFx(view.capture, cur, now);
       if (introP < 1) for (const o of list) introFx(o, introP, view, now);
       logical();
-      for (const e of cur.e || []) if (e.st !== 'strike' && e.t + lagged >= 0) effect(e, e.t + lagged, now);
+      for (const e of cur.e || []) if ((e.st !== 'strike' || e.ob) && e.t + lagged >= 0) effect(e, e.t + lagged, now);
       for (const p of cur.p || []) { const pp = prev?.p?.find(o => o.id === p.id); projectile(p, (pp ? pp.x + (p.x - pp.x) * t : p.x) * K, (pp ? pp.y + (p.y - pp.y) * t : p.y) * K, now); }
     }
     drawFx(dt);

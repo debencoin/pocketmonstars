@@ -181,7 +181,7 @@ export function sanitizeInput(i = {}) {
   const m = Math.hypot(mx, my); if (m > 1) { mx /= m; my /= m; }
   const [ax, ay] = norm(num(i.ax), num(i.ay));
   const sw = Number.isInteger(i.sw) && i.sw >= 0 && i.sw < 3 ? i.sw : -1; // 3v3: switch to team slot
-  return { mx, my, ax, ay, atk: !!i.atk, sp: !!i.sp, dash: !!i.dash, guard: !!i.guard, mega: !!i.mega, asc: !!i.asc, sw };
+  return { mx, my, ax, ay, atk: !!i.atk, sp: !!i.sp, dash: !!i.dash, guard: !!i.guard, mega: !!i.mega, asc: !!i.asc, orb: !!i.orb, sw };
 }
 
 /**
@@ -206,7 +206,7 @@ function makeFighter(monstar, side, teamMax = 0) {
     level: monstar.level, exp: monstar.exp, expGained: 0, cap: monstar.cap ?? null,
     x: side === 0 ? 170 : ARENA.w - 170, y: ARENA.h / 2 + 20, vx: 0, vy: 0,
     fx: side === 0 ? 1 : -1, fy: 0, hp: Math.round(s.hp * BATTLE_HP), maxHp: Math.round(s.hp * BATTLE_HP), energy: 100,
-    cd: { basic: 0, special: 1.5, dash: 0, guard: 0, asc: 4 }, aura: !!sp.aura, asc: 0, ascT: 0, bf: 0, bfDmg: 0, bfOn: !!sp.battleForms, iframes: 0, dashT: 0, dvx: 0, dvy: 0, guardT: 0,
+    orb: 0, cd: { basic: 0, special: 1.5, dash: 0, guard: 0, asc: 4 }, aura: !!sp.aura, asc: 0, ascT: 0, bf: 0, bfDmg: 0, bfOn: !!sp.battleForms, iframes: 0, dashT: 0, dvx: 0, dvy: 0, guardT: 0,
     rootT: 0, castT: 9, castKind: null, hurtT: 0, moving: false, blinkT: 0, levT: 0, recT: 0, status: null, ult: 0, ultOn: false,
     auto: { t: 0, strafe: side ? -1 : 1, pause: 0, slide: [0, 0], phase: side * 1.7 },
     input: sanitizeInput(), hits: 0, actions: 0,
@@ -310,6 +310,20 @@ function doGuard(m, f, foe, events) {
   if (k === 'evade') f.iframes = Math.max(f.iframes, f.guardT);
   if (k === 'barrier') { const d = Math.hypot(foe.x - f.x, foe.y - f.y); if (d < 200) { const [nx, ny] = norm(foe.x - f.x, foe.y - f.y); foe.vx += nx * 520 * foe.mods.knockback; foe.vy += ny * 520 * foe.mods.knockback; } }
   events.push({ type: 'guard', side: f.side, k, name: f.kit?.guard.name });
+}
+// The Spirit Orb: every Monstar has an orb of ancient, living intelligence hovering beside it, crackling with charge. It fills up
+// over the fight (faster as you land blows); released, it flies at the rival and bursts with the Monstar's own element:
+// always a critical hit, with that element's effect.
+export const ORB_WORD = { EMBER: 'Inferno', TIDE: 'Abyss', GROVE: 'Wildroot', SPARK: 'Thunder', SHADE: 'Void', STONE: 'Titan', FROST: 'Glacier', ASTRAL: 'Starfire', PSYCHIC: 'Mindstorm',
+  VENOM: 'Plague', STEEL: 'Forge', GALE: 'Tempest', DRACO: 'Dragon', ANCIENT: 'Elder', WATCHER: 'Oracle' };
+export const orbName = type => `Spirit Orb: ${ORB_WORD[type] || 'Aether'} Surge`;
+function orbBlast(m, f, foe, events) {
+  f.castT = 0; f.castKind = 'special'; f.actions++;
+  const P = 34 * (1 + (f.level - 1) * 0.01), sk = TYPE_STATUS[f.type];
+  events.push({ type: 'orb', side: f.side, name: orbName(f.type), x: Math.round(f.x), y: Math.round(f.y) });
+  m.effects.push({ id: m.nextId++, owner: f.side, by: f, kind: 'special', style: 'strike', type: f.type, sid: f.speciesId, x: f.x, y: f.y, dx: f.fx, dy: f.fy,
+    gx: foe.x, gy: foe.y, t: 0.25, dur: STYLES.strike.dur, hit: false, nextTick: 0, thrown: 0, bolted: false, pw: P, rad: 135, track: true, trackRate: 6, ob: 1, crit: true,
+    then: (v, ev) => { if (sk && v.hp > 0) applyStatus(m, v, sk, f, ev, 1.2); } });
 }
 function megaShot(m, f, foe, events) {
   const g = f.kit?.mega || { kind: 'nova', power: 1, size: 1 }, P = 30 * g.power * (f.sg >= 5 ? 1.35 : 1), sz = g.size, k = g.kind;
@@ -422,7 +436,7 @@ function damageFor(att, vic, kind, style, powerOverride) {
   const A = kind === 'special' ? att.stats.spAttack : att.stats.attack;
   const D = kind === 'special' ? vic.stats.spDefense : vic.stats.defense;
   const eff = effectiveness(att.type, vic.type);
-  const crit = Math.random() < 0.08;
+  const crit = !!att._crit || Math.random() < 0.08; // (a Spirit Orb blast is always critical)
   const kp = (powerOverride != null ? 1 : kind === 'special' ? att.kit?.special.power ?? 1 : kind === 'basic' ? att.kit?.basic.power ?? 1 : 1)
     * (kind === 'basic' && att.sg >= 1 ? 1.1 : 1) * (kind === 'special' && att.sg >= 3 ? 1.2 : 1); // evolution upgrades
   let d = (powerOverride ?? STYLES[style].power) * kp * (1 + (att.level - 1) * 0.03) * Math.sqrt(A / D) * eff * att.mods.damage * vic.mods.taken * DAMAGE_SCALE;
@@ -465,6 +479,7 @@ function land(m, att, vic, kind, style, events, dirx, diry, knock = 90, power, f
   if (frac) { damage = Math.max(1, Math.round(vic.maxHp * frac)); crit = false; } // Hailstorm: a fixed share of the rival's HP
   vic.hp = Math.max(0, vic.hp - damage); att.hits++; vic.hurtT = 0.35;
   if (att.bfOn) powerUp(att, vic, damage, events); // the Chosen One rises through his forms as he fights
+  att.orb = Math.min(100, (att.orb || 0) + damage * 0.12); // the Spirit Orb charges faster as you land blows
   const heavy = style === 'beam' || style === 'strike' || style === 'levitate' || crit;
   if (heavy) vic.recT = Math.max(vic.recT, 0.35); // "recovering": a short stagger after a big hit
   att.ult = Math.min(100, att.ult + damage * ULT_GAIN * (att.sg >= 5 ? 1.25 : 1)); vic.ult = Math.min(100, vic.ult + damage * 0.6);
@@ -554,7 +569,7 @@ function runEffect(m, e, dt, events) {
     for (const v of vics) {
       if (e.style === 'strike') {
         if (Math.hypot(v.x - e.gx, v.y - e.gy) < (e.rad || S.radius) + R * 0.6) { any = true; const [nx, ny] = norm(v.x - e.gx, v.y - e.gy);
-          const hp0 = v.hp, ok = land(m, att, v, e.kind, e.style, events, nx, ny, e.hs || e.bs ? 60 : 200, e.pw, e.frac || 0);
+          att._crit = !!e.crit; const hp0 = v.hp, ok = land(m, att, v, e.kind, e.style, events, nx, ny, e.hs || e.bs ? 60 : e.ob ? 380 : 200, e.pw, e.frac || 0); att._crit = false;
           if (ok && e.then) e.then(v, events);
           if (ok && e.heal && hp0 > v.hp) { const h = Math.round((hp0 - v.hp) * e.heal); att.hp = Math.min(att.maxHp, att.hp + h); events.push({ type: 'status', side: att.side, k: 'mark', label: '+' + h + ' HP' }); }
           if (ok && e.grp != null) (m.stormHit[e.grp] ||= new Set()).add(v); }
@@ -687,6 +702,8 @@ export function step(m, realDt = TICK) {
     else f.guardKind = null;
     f.cd.counter = Math.max(0, (f.cd.counter || 0) - dt);
     if (inp.mega && !noAct && f.rootT === 0 && f.ult >= 100) { f.ult = 0; megaShot(m, f, foe, events); }
+    f.orb = Math.min(100, (f.orb || 0) + dt * 6.5);
+    if (inp.orb && !noAct && f.orb >= 100) { f.orb = 0; orbBlast(m, f, foe, events); }
     if (inp.asc && f.aura && !noAct && !(f.ascT > 0) && !(f.cd.asc > 0)) ascend(m, f, events);
     let released = 0; // elemental benders: hold the shot button to charge, let go to fire
     if (f.charger) {
@@ -782,14 +799,14 @@ export function snapshot(m) {
       mv: f.moving, ds: f.dashT > 0, ct: r(Math.min(f.castT, 9)), ck: f.castKind, hu: r(f.hurtT),
       lv: f.level, sg: f.bfOn ? f.bf : stageFor(f.level).id, tr: f.trT > 0 ? r(f.trT) : 0, xi: p.into, xn: p.need, xg: f.expGained, fl: MOTION[f.motion].float || f.levT > 0, lt: r(f.levT), bk: r(f.blinkT), mo: f.motion,
       bs: f.styles.basic, ss: f.styles.special, sh: f.shield ?? 0, gk: f.guardT > 0 ? f.guardKind : null, bt: f.burstT > 0,
-      st: f.status?.k || null, stt: f.status ? r(f.status.t / f.status.max) : 0, rc: f.recT > 0, ul: Math.round(f.ult), uo: f.ultOn && f.castT < 1.2, cg: f.chg > CHARGE_TAP * 0.5 ? r(f.chg / CHARGE_MAX) : 0 }; }),
+      st: f.status?.k || null, stt: f.status ? r(f.status.t / f.status.max) : 0, rc: f.recT > 0, ul: Math.round(f.ult), ob: Math.round(f.orb || 0), uo: f.ultOn && f.castT < 1.2, cg: f.chg > CHARGE_TAP * 0.5 ? r(f.chg / CHARGE_MAX) : 0 }; }),
     x: m.squad ? m.roster.flat().filter(f => f.hp > 0 && m.fighters[f.side] !== f).map(f => ({ sd: f.side, sl: f.slot, s: f.speciesId, as: f.ascT > 0 ? f.asc : 0, x: r(f.x), y: r(f.y), fx: r(f.fx), fy: r(f.fy), hp: r(f.hp), max: f.maxHp,
       mv: f.moving, ds: f.dashT > 0, ct: r(Math.min(f.castT, 9)), ck: f.castKind, hu: r(f.hurtT), lv: f.level, sg: f.bfOn ? f.bf : stageFor(f.level).id, tr: f.trT > 0 ? r(f.trT) : 0, fl: MOTION[f.motion].float || f.levT > 0, lt: r(f.levT), bk: r(f.blinkT), mo: f.motion,
       bs: f.styles.basic, ss: f.styles.special, i: f.iframes > 0, g: f.guardT > 0, gk: f.guardT > 0 ? f.guardKind : null, st: f.status?.k || null, stt: f.status ? r(f.status.t / f.status.max) : 0, rc: f.recT > 0, ul: Math.round(f.ult), en: Math.round(f.energy) })) : null,
     sq: m.squad ? 1 : 0, lim: m.limit, pk: m.pickups.map(q => ({ id: q.id, x: r(q.x), y: r(q.y), k: q.k, l: r(q.life) })), gs: GAME_SPEED * (m.pace || 1),
     p: m.projectiles.map(p => ({ id: p.id, o: p.owner, k: p.kind, st: p.style, ty: p.type, sid: p.sid, x: r(p.x), y: r(p.y), vx: Math.round(p.vx), vy: Math.round(p.vy), r: p.r, lt: p.lt ? 1 : 0, w: p.wait > 0 ? 1 : 0, lk: p.look || null, cg: p.chg || 0 })),
     e: m.effects.map(e => ({ id: e.id, o: e.owner, k: e.kind, st: e.style, ty: e.type, sid: e.sid, x: r(e.x), y: r(e.y), dx: r(e.dx * 100) / 100, dy: r(e.dy * 100) / 100,
-      gx: r(e.gx), gy: r(e.gy), t: Math.round(e.t * 100) / 100, d: e.dur, ra: e.rad || 0, wd: e.wid || 0, mg: e.mega ? 1 : 0, ls: e.ls ? 1 : 0, tw: e.tw ? 1 : 0, hs: e.hs ? 1 : 0, bs: e.bs ? 1 : 0, fg: e.fg ? 1 : 0, iw: e.iw ? 1 : 0, hb: e.hb ? 1 : 0, eb: e.eb ? 1 : 0, gv: e.gs ? 1 : 0 })),
+      gx: r(e.gx), gy: r(e.gy), t: Math.round(e.t * 100) / 100, d: e.dur, ra: e.rad || 0, wd: e.wid || 0, mg: e.mega ? 1 : 0, ls: e.ls ? 1 : 0, tw: e.tw ? 1 : 0, hs: e.hs ? 1 : 0, bs: e.bs ? 1 : 0, fg: e.fg ? 1 : 0, iw: e.iw ? 1 : 0, hb: e.hb ? 1 : 0, eb: e.eb ? 1 : 0, gv: e.gs ? 1 : 0, ob: e.ob ? 1 : 0 })),
     sm: (m.summons || []).map(q => ({ sd: q.side, s: q.sid, x: r(q.x), y: r(q.y), fx: r(q.fx * 100) / 100, fy: r(q.fy * 100) / 100, mv: q.mv ? 1 : 0, ct: Math.round(q.ct * 100) / 100, l: Math.round(q.life * 10) / 10 })) };
 }
 
@@ -801,7 +818,7 @@ function aiFor(m, me, mem = {}) {
   const reach = { whip: 230, bolt: 430, cone: 230, projectile: 560 }[me.styles.basic] || 500;
   const sst = me.styles.special, inRange = sst === 'cone' ? d < 230 : sst === 'beam' ? d < 600 : d < 480;
   const hard = mem.hard ? 1.6 : mem.level === 'easy' ? 0.55 : mem.level === 'hard' ? 1.45 : 1; // CPU difficulty; mythic wild Monstars fight smarter
-  return { mega: me.ult >= 100 && d < 520 && Math.random() < 0.06 * hard, mx: 0, my: 0, ax: 0, ay: 0, atk: d < reach && Math.random() < 0.45 * hard, sp: inRange && Math.random() < 0.05 * hard, dash: hard > 1.2 && foe.castT < 0.15 && Math.random() < 0.3,
+  return { orb: (me.orb || 0) >= 100 && d < 600 && Math.random() < 0.05 * hard, mega: me.ult >= 100 && d < 520 && Math.random() < 0.06 * hard, mx: 0, my: 0, ax: 0, ay: 0, atk: d < reach && Math.random() < 0.45 * hard, sp: inRange && Math.random() < 0.05 * hard, dash: hard > 1.2 && foe.castT < 0.15 && Math.random() < 0.3,
     guard: me.hurtT > 0.3 && Math.random() < 0.03 * hard, asc: !!me.aura && me.hp < me.maxHp * 0.8, sw: -1 };
 }
 

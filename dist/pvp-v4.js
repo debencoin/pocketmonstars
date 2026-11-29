@@ -379,10 +379,11 @@ function buildMoves(meSid, foeSid) {
     { k: 'guard', n: sp.kit.guard.name, ty: 'NORMAL', c: 'Guard', e: sp.kit.guard.note },
     { k: 'mega', n: sp.kit.mega.name, ty: sp.type, c: 'MEGA', e: 'Mega Shot · ' + sp.kit.mega.note + ' Needs a full ULT meter.' },
   ];
+  cards.push({ k: 'orb', n: Sim.orbName(sp.type), ty: sp.type, c: 'ORB', e: 'Spirit Orb · the orb of ancient intelligence beside your Monstar. It charges through the fight (faster as you land blows); release it for a critical hit with your element.' });
   if (sp.aura) cards.push({ k: 'asc', n: 'Aura Ascend', ty: sp.type, c: 'AURA', e: 'Power up into your Aura form for a while (stronger and faster), then back to normal. Forms: I gold Lv3, II purple Lv10, III green Lv25, IV red Lv50, V white Lv80.' });
   q('pvAsk').textContent = sp.name.toUpperCase();
-  q('pvMGrid').innerHTML = cards.map((c, i) => `<button class="pv-mv${c.k === 'mega' ? ' mega' : ''}" data-k="${c.k}" style="--tc:${TYPE_COL[c.ty] || '#888'}"><span class="mv-n">${esc(c.n)}</span><span class="mv-k">${i + 1}</span>
-    <span class="mv-row"><span class="mv-ty">${c.k === 'asc' ? 'AURA FORM' : c.k === 'mega' ? 'MEGA SHOT' : c.ty === 'NORMAL' ? (c.k === 'dash' ? 'DASH' : 'GUARD') : esc(c.ty)}</span><span class="mv-c">${esc(c.c)}</span></span><span class="mv-e">${c.e}</span><i class="mv-cd"></i></button>`).join('');
+  q('pvMGrid').innerHTML = cards.map((c, i) => `<button class="pv-mv${c.k === 'mega' || c.k === 'orb' ? ' mega' : ''}" data-k="${c.k}" style="--tc:${TYPE_COL[c.ty] || '#888'}"><span class="mv-n">${esc(c.n)}</span><span class="mv-k">${i + 1}</span>
+    <span class="mv-row"><span class="mv-ty">${c.k === 'asc' ? 'AURA FORM' : c.k === 'orb' ? 'SPIRIT ORB' : c.k === 'mega' ? 'MEGA SHOT' : c.ty === 'NORMAL' ? (c.k === 'dash' ? 'DASH' : 'GUARD') : esc(c.ty)}</span><span class="mv-c">${esc(c.c)}</span></span><span class="mv-e">${c.e}</span><i class="mv-cd"></i></button>`).join('');
   q('pvMGrid').querySelectorAll('.pv-mv').forEach(b => { const k = b.dataset.k; let at = 0;
     b.addEventListener('pointerdown', e => { e.preventDefault(); touch[k] = true; at = performance.now(); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch {} });
     const up = () => { b.classList.remove('on'); setTimeout(() => { touch[k] = false; }, Math.max(0, 160 - (performance.now() - at))); };
@@ -397,6 +398,7 @@ function updateMoves(f) {
   if (spc) { const u = Math.min(100, f.ul || 0); spc.classList.toggle('ult', u >= 100); let bar = spc.querySelector('.mv-ult'); if (!bar) { bar = el('span', { className: 'mv-ult' }); spc.append(bar); } bar.innerHTML = u >= 100 ? '<b>ULT READY</b>' : `ULT ${u}%<i style="width:${u}%"></i>`; }
   const sp = Monstars.SPECIES[f.s], cost = { b: Sim.STYLES[sp.basicStyle].cost, s: Sim.STYLES[sp.specialStyle].cost, d: 0, g: 0 };
   const mg = grid.children[4]; if (mg) { const u = Math.min(100, f.ul || 0); mg.classList.toggle('cool', u < 100); mg.classList.toggle('ult', u >= 100); mg.querySelector('.mv-cd').style.width = (100 - u) + '%'; }
+  const obb = grid.querySelector('[data-k=orb]'); if (obb) { const u = Math.min(100, f.ob || 0); obb.classList.toggle('cool', u < 100); obb.classList.toggle('ult', u >= 100); obb.querySelector('.mv-cd').style.width = (100 - u) + '%'; }
   const ab = grid.querySelector('[data-k=asc]'); if (ab) { const lv = f.lv || 1, tier = Sim.auraTier(lv); ab.classList.toggle('cool', !tier || (f.cd?.a || 0) > 0.05 || f.as > 0); ab.classList.toggle('ult', f.as > 0);
     ab.querySelector('.mv-c').textContent = f.as > 0 ? 'ACTIVE' : !tier ? 'LV3' : (f.cd?.a || 0) > 0.05 ? Math.ceil(f.cd.a) + 's' : 'AURA ' + ['', 'I', 'II', 'III', 'IV', 'V'][tier]; }
   ['b', 's', 'd', 'g'].forEach((k, i) => { const b = grid.children[i]; if (!b) return; const cd = f.cd[k] || 0; cdMax[k] = Math.max(cd, cd > 0 ? cdMax[k] : 0.01);
@@ -802,7 +804,7 @@ function renderRoom() {
 // ---------- input ----------
 // Movement: touch the arena with a finger (or click / hold the mouse) and your Monstar runs to that spot and
 // follows your finger while it's down. Thumb (or keyboard 1-4, J K Space L) does the moves. Aim is automatic.
-const keys = {}, touch = { atk: false, sp: false, dash: false, guard: false, mega: false, asc: false, sw: -1 };
+const keys = {}, touch = { atk: false, sp: false, dash: false, guard: false, mega: false, asc: false, orb: false, sw: -1 };
 let target = null; // { x, y, held, until } in arena coordinates
 addEventListener('keydown', e => { if (room?.state !== 'live') return; if (e.code === 'KeyC' && room?.wild) tryCatch(); keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -860,7 +862,7 @@ function currentInput() {
   if (dodgeDir && performance.now() < dodgeDir.until) { mx = dodgeDir.x; my = dodgeDir.y; } // dash the way the finger swiped
   const ax = 0, ay = 0; // aim is automatic: the Monstar faces its rival
   const swKey = keys.Digit6 ? 0 : keys.Digit7 ? 1 : keys.Digit8 ? 2 : -1;
-  const i = { sw: touch.sw >= 0 ? touch.sw : swKey, mx, my, ax, ay, atk: !!(keys.KeyJ || keys.Digit1 || keys.KeyQ || touch.atk), sp: !!(keys.KeyK || keys.Digit2 || keys.KeyE || touch.sp), dash: !!(keys.Space || keys.Digit3 || touch.dash), guard: !!(keys.KeyL || keys.Digit4 || touch.guard), mega: !!(keys.Digit5 || keys.KeyR || touch.mega), asc: !!(keys.KeyT || keys.Digit9 || touch.asc) };
+  const i = { sw: touch.sw >= 0 ? touch.sw : swKey, mx, my, ax, ay, atk: !!(keys.KeyJ || keys.Digit1 || keys.KeyQ || touch.atk), sp: !!(keys.KeyK || keys.Digit2 || keys.KeyE || touch.sp), dash: !!(keys.Space || keys.Digit3 || touch.dash), guard: !!(keys.KeyL || keys.Digit4 || touch.guard), mega: !!(keys.Digit5 || keys.KeyR || touch.mega), asc: !!(keys.KeyT || keys.Digit9 || touch.asc), orb: !!(keys.KeyO || keys.Digit0 || touch.orb) };
   return i;
 }
 function sendInput() {

@@ -168,6 +168,8 @@ function frame(now) {
   if (!draw3D(ctx, n, P.x, Y, H2, f, col)) { const im = imgFor(m); if (im.complete && im.naturalWidth) { const h = H2 * 1.1, w = h * im.naturalWidth / im.naturalHeight, bob = moving ? Math.abs(Math.sin(t * 10)) * 8 : Math.sin(t * 2) * 3;
       ctx.save(); ctx.translate(P.x, Y - bob); if (P.fx < 0) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = true; ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); } }
   ctx.globalAlpha = 1;
+  if (window.PMOrb) { // its Spirit Orb floats by its shoulder, drifting gently (dims while it sleeps)
+    window.PMOrb.draw(ctx, P.x + HB * 0.56 + Math.sin(t * 0.7) * HB * 0.06, Y - HB * 0.82 + Math.sin(t * 1.9) * 9, HB * 0.12, sp.type, now, 5, asleep ? 0.3 : 1); }
   if (asleep) { ctx.font = '900 26px Inter, sans-serif'; ctx.fillStyle = '#cfe0ff'; for (let k = 0; k < 3; k++) { const u = (t * 0.5 + k / 3) % 1; ctx.globalAlpha = 1 - u; ctx.fillText('z', P.x + 40 + u * 40, Y - HB * 0.85 - u * 70 - k * 4); } ctx.globalAlpha = 1; }
   // eating: the berry flies to it and bursts into sparkles
   if (P.berry) { const b = P.berry; b.t += dt; const u = Math.min(1, b.t / 0.5), bx = b.x0 + (P.x - b.x0) * u, by = 120 + (Y - HB * 0.65 - 120) * u - Math.sin(u * Math.PI) * 60;

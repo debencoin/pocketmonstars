@@ -11,3 +11,4 @@ await build({...common,entryPoints:['src/monster-rig.js'],outfile:'dist/monster-
 await build({...common,entryPoints:['src/boss-fx.js'],outfile:'dist/boss-fx.js'});
 await build({...common,entryPoints:['src/creature-rig.js'],outfile:'dist/creature-rig.js'});
 await build({...common,entryPoints:['src/angel-rig.js'],outfile:'dist/angel-rig.js'});
+await build({...common,entryPoints:['src/orb-fx.js'],outfile:'dist/orb-fx.js'});

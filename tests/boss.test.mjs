@@ -130,3 +130,13 @@ test('Jachin and Boaz: fallen angel brothers that fly; Boaz holds the rival in a
   J.hp = 0; const e3 = S.step(j); assert.ok(e3.some(e => e.type === 'rise')); assert.ok(J.hp >= J.maxHp * 0.45 && !j.over, 'he rises with half his HP');
   J.hp = 0; S.step(j); assert.ok(j.over, 'only once per battle');
 });
+
+test('the Spirit Orb: fills over the fight, released it flies at the rival and always lands a critical hit with its element', async () => {
+  const S = await import('../shared/sim.mjs'), M = await import('../shared/monstars.mjs');
+  const m = S.createMatch(new M.Monstar({ speciesId: M.STARTER_IDS[3], level: 10 }), new M.Monstar({ speciesId: M.WILD_IDS[0], level: 10 }), { auto: false });
+  const A = m.fighters[0]; A.input = S.sanitizeInput({ orb: true }); m.fighters[1].input = S.sanitizeInput({});
+  S.step(m); assert.ok(!m.effects.some(e => e.ob), 'not before it is full');
+  A.orb = 100; let ev = S.step(m); assert.ok(ev.some(e => e.type === 'orb' && /Spirit Orb/.test(e.name))); A.input = S.sanitizeInput({});
+  let hit = null; for (let i = 0; i < 60 && !hit; i++) hit = S.step(m).find(e => e.type === 'hit' && e.attacker === 0);
+  assert.ok(hit && hit.crit, 'a critical hit'); assert.ok(S.snapshot(m).f[0].ob < 100);
+});
