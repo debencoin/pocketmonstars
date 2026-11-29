@@ -203,4 +203,5 @@ export const explorer = sig => `https://explorer.solana.com/tx/${sig}?cluster=de
 
 if (typeof window !== 'undefined') window.PMStake = { signIn, session, balance, getConfig, myMonstars, mint, syncOwner, listings, list, cancelListing, buy,
   connectSocket, deposit, explorer, phantomBrowseLink, breedCreate, breedJoin, breedStatus, breedPay, wildPay, signOut, accountRegister, accountLogin, drop, dropBuy, cardStatus, cardBuy, cardConfirm, catchesMe, simMe, simRefill, starter, starterChoose, guest, friends, friendAdd, friendRemove, invite, inviteDismiss, soulMine, soulFee, soulBuy, soulCard, immortalSign, immortalLock, escrowCollect, catchPassBuy, payoutsMe, payoutsConnect, usdListings, usdList, usdCancel, usdBuy, profile, setAvatar, avatars, avatarBuy, referrals, referralLink, qrDataUrl, Monstars, Stake, ARENA, Sim, Bosses,
-  bossOpen: () => api('/api/boss/open'), bossBadges: () => api('/api/boss/badges') };
+  bossOpen: () => api('/api/boss/open'), bossBadges: () => api('/api/boss/badges'),
+  raiseList: () => api('/api/raise'), raiseAct: (serial, act, extra = {}) => api('/api/raise/act', { serial, act, ...extra }) };

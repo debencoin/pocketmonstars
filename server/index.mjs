@@ -7,6 +7,7 @@ import { WebSocketServer } from 'ws';
 import { CONFIG, DATA_DIR, saveStoredConfig } from './config.mjs';
 import { serverKeys } from './keys.mjs';
 import { openDb } from './db.mjs';
+import { Raise } from './raise.mjs';
 import { Registry, metadataJson } from './registry.mjs';
 import { Auth } from './auth.mjs';
 import { SolanaChain } from './escrow.mjs';
@@ -35,6 +36,7 @@ export function createServer({ config = CONFIG, chain = new SolanaChain(config.r
   const registry = new Registry(db, { legendaryOwner: config.legendaryOwner, royalOwner: config.royalOwner, gifts: config.gifts, creators: config.creators, masterOnly: config.masterOnly }), auth = new Auth({ secret: sessionSecret() });
   const players = new Players(db);
   const matches = new MatchManager({ db, registry, chain, config, players });
+  const raise = new Raise(db, registry);
   const nft = new NftService({ config, keys, chain });
   const roots = { '/shared/': path.resolve('shared'), '/': path.resolve('dist') };
   const types = { '.glb': 'model/gltf-binary', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
@@ -167,6 +169,9 @@ export function createServer({ config = CONFIG, chain = new SolanaChain(config.r
       if (esc && esc.state === 'held') { if (await nft.ownerOf(esc.asset) !== w) throw Error('The NFT did not arrive. Contact support with ' + b.signature); players.updateEscrow(esc.id, { state: 'released', release_to: w }); }
       registry.setOwner(m.serial, w); players.setSoulState(c.id, 'bought', b.signature); return registry.get(m.serial).toJSON(); },
     // Boss Arena: open online raids, and the ancient seals (badges) a player has earned
+    // Raise: look after your Monstars like a virtual pet; care gives them EXP
+    'GET /api/raise': req => ({ pets: raise.list(need(req)) }),
+    'POST /api/raise/act': async req => { const w = need(req), b = await body(req); return raise.act(w, b.serial, String(b.act || ''), { item: b.item, score: b.score, drill: String(b.drill || 'power') }); },
     'GET /api/boss/open': () => ({ raids: matches.openRaids() }),
     'GET /api/boss/badges': req => ({ badges: matches.badges(need(req)) }),
     // Immortal Guild: every open Immortal Combat waiting for a rival
