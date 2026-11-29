@@ -20,10 +20,11 @@ export const PLAY_MAX = 20, TRAIN_MAX = 40; // best minigame scores the server a
 // Taming: every Monstar starts wild at heart. Until its Bond reaches TAME_AT it may back away from you, it will not train, and
 // care gives less EXP. Feeding (its favourite most of all), play and petting build the Bond.
 export const TAME_AT = 30;
-// Training drills: each builds its own rank (Power, Guard, Speed) and costs a different mix of Energy, Food and Hygiene
+// Training drills: each builds its own rank (Power, Guard, Speed, Energy: practising its power moves) and costs a different mix of Energy, Food and Hygiene
 export const DRILLS = { power: { name: 'Power drill', note: 'Strike the training stone', cost: { energy: 14, food: 8, hygiene: 6 } },
   guard: { name: 'Guard drill', note: 'Block the falling rocks', cost: { energy: 12, food: 6, hygiene: 4 } },
-  speed: { name: 'Speed drill', note: 'Dash to the glowing marks', cost: { energy: 16, food: 6, hygiene: 6 } } };
+  speed: { name: 'Speed drill', note: 'Dash to the glowing marks', cost: { energy: 16, food: 6, hygiene: 6 } },
+  energy: { name: 'Energy drill', note: 'Practise its power moves on the sky runes', cost: { energy: 18, food: 5, hygiene: 3 } } };
 export const rankOf = pts => Math.floor(Math.sqrt((pts || 0) / 12));
 
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -35,7 +36,7 @@ export const favOf = serial => BERRIES[hash('fav:' + serial) % BERRIES.length].i
 export const dailyCap = level => Math.round(expToNext(Math.max(1, level)) * 1.5);
 
 export function fresh(now = Date.now()) {
-  return { food: 80, joy: 80, energy: 90, hygiene: 90, bond: 0, mess: 0, messAcc: 0, asleep: false, slips: 0, low: {}, t: now, tamed: false, train: { power: 0, guard: 0, speed: 0 },
+  return { food: 80, joy: 80, energy: 90, hygiene: 90, bond: 0, mess: 0, messAcc: 0, asleep: false, slips: 0, low: {}, t: now, tamed: false, train: { power: 0, guard: 0, speed: 0, energy: 0 },
     day: dayOf(now), gained: 0, streak: 0, lastDay: null, cd: {}, petsToday: 0, made: now };
 }
 
@@ -70,7 +71,7 @@ export const mood = s => !s.tamed && !s.asleep ? 'Wild' : s.asleep ? 'Sleeping' 
  * act: feed (item: a berry id, or 'candy'), play (score 0..PLAY_MAX), train (score 0..TRAIN_MAX), pet, bath, sleep (toggle)
  */
 export function act(s, a, { item, score = 0, drill = 'power', level = 1, serial, now = Date.now(), rnd = Math.random } = {}) {
-  tick(s, now); s.train ||= { power: 0, guard: 0, speed: 0 };
+  tick(s, now); s.train ||= {}; s.train.energy ??= 0;
   const key = a === 'feed' && item === 'candy' ? 'candy' : a;
   if (!(key in COOLDOWN)) throw Error('Unknown care action.');
   if ((s.cd[key] || 0) > now) throw Error(`Not yet: try again in ${Math.ceil((s.cd[key] - now) / 1000)}s.`);

@@ -62,13 +62,13 @@ sec.innerHTML = `<div class="rs-top"><h1>Raise</h1><span class="pill"><i class="
   </div>
   <details><summary>How raising works</summary><p class="muted">Raise any of your Monstars, even the ones you caught in the wild. Its Food, Joy, Energy and Hygiene drop in real time, even while the game is closed.
     <b>Every Monstar starts wild at heart:</b> until you tame it (Bond ${30}) it may back away from you, it won't train, and care gives less EXP. Feed it (each Monstar has a secret favourite berry), play with it and pet it to win its trust.
-    Once tamed, train it in three drills: <b>Power</b> (strike the training stone), <b>Guard</b> (block the falling rocks) and <b>Speed</b> (dash to the glowing marks). Each drill has its own rank.
+    Once tamed, train it in four drills: <b>Power</b> (strike the training stone), <b>Guard</b> (block the falling rocks), <b>Speed</b> (dash to the glowing marks) and <b>Energy</b> (practise its power moves on the sky runes). Each drill has its own rank.
     <b>Every act of care gives EXP and levels your Monstar up</b>, up to a daily limit. A meter at 10 or below is a slip-up: slip-ups cut the EXP until they wear off. Come back every day for a streak bonus.</p></details>`;
 
 let pets = new Map(), sel = null, timer = null, timer2 = null, raf = 0, busy = false;
 const mine = () => (API?.mine?.() || []);
 const monOf = sr => mine().find(m => m.serial === sr);
-const DRILLS = [['power', 'Power', '✊', 'Strike the stone'], ['guard', 'Guard', '🛡', 'Block the rocks'], ['speed', 'Speed', '💨', 'Dash to the marks']];
+const DRILLS = [['power', 'Power', '✊', 'Strike the stone'], ['guard', 'Guard', '🛡', 'Block the rocks'], ['speed', 'Speed', '💨', 'Dash to the marks'], ['energy', 'Energy', '✴', 'Practise powers']];
 let menu = 'main';
 function grid() {
   const c = pets.get(sel), cd = k => { const t = (c?.cd?.[k] || 0) - Date.now(); return t > 0 ? Math.ceil(t / 1000) + 's' : ''; };
@@ -76,7 +76,7 @@ function grid() {
   if (menu === 'feed') return BERRIES.map(([id, n, col]) => `<button data-a="feed" data-item="${id}"><span class="rs-dot" style="background:${col};color:${col}"></span>${n}<small>${c?.fav === id ? '♥ favourite' : cd('feed') || 'Berry'}</small></button>`).join('')
     + `<button data-a="feed" data-item="candy"><span class="rs-dot" style="background:#fff6c0;color:#ffd23f"></span>Candy<small>${cd('candy') || 'Joy +20'}</small></button><button class="rs-back" data-menu="main">← Back</button>`;
   if (menu === 'train') return DRILLS.map(([id, n, icon, sub]) => B('train', icon, n + (c?.train?.[id] ? ' · R' + c.train[id].rank : ''), cd('train') || sub, `data-drill="${id}"`)).join('') + `<button class="rs-back" data-menu="main">← Back</button>`;
-  return [B('feed', '🍓', 'Feed', cd('feed') || 'Berries', 'data-menu="feed"'), B('play', '⚡', 'Play', cd('play') || 'Catch orbs'), B('train', '✊', 'Train', c && !c.tamed ? 'Tame it first' : cd('train') || '3 drills', 'data-menu="train"'),
+  return [B('feed', '🍓', 'Feed', cd('feed') || 'Berries', 'data-menu="feed"'), B('play', '⚡', 'Play', cd('play') || 'Catch orbs'), B('train', '✊', 'Train', c && !c.tamed ? 'Tame it first' : cd('train') || '4 drills', 'data-menu="train"'),
     B('pet', '♥', c && !c.tamed ? 'Tame' : 'Pet', c && !c.tamed ? `Bond ${c.bond}/${c.tameAt}` : 'Bond +1'), B('bath', '🫧', 'Bath', cd('bath') || 'Clean up'), B('sleep', c?.asleep ? '☀' : '☾', c?.asleep ? 'Wake' : 'Sleep', 'Energy')].join('');
 }
 
@@ -103,7 +103,7 @@ function fit() { const st = q('rsStage'), w = st.clientWidth || 720, h = st.clie
   if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
   FLOOR = Math.round(CH * (CH > CW ? 0.76 : 0.8)); MID = CW / 2; NEST = CW * 0.15; STONE = CW * 0.86; SPOT = CW * 0.7; HB = Math.min(CW * 0.42, CH * 0.42); }
 window.addEventListener('resize', () => { if (!sec.classList.contains('hidden')) fit(); });
-const P = { rocks: [], marks: [], shield: 0, x: 360, tx: 360, fx: 1, walk: 0, idleT: 2, ck: null, ct: 9, eatT: 0, hearts: [], parts: [], orbs: [], game: null, toastT: 0, berry: null };
+const P = { booms: [], cg: 0, charge: null, lx: 0, ly: 1, aim: null, runes: [], shots: [], rocks: [], marks: [], shield: 0, x: 360, tx: 360, fx: 1, walk: 0, idleT: 2, ck: null, ct: 9, eatT: 0, hearts: [], parts: [], orbs: [], game: null, toastT: 0, berry: null };
 const stars = Array.from({ length: 70 }, () => [Math.random(), Math.random() * 0.5, Math.random()]);
 function scene(t) {
   const hr = new Date().getHours(), night = hr < 6 || hr >= 19, dusk = hr === 18 || hr === 6;
@@ -148,14 +148,17 @@ function frame(now) {
   if (asleep) P.tx = NEST;
   else if (G?.kind === 'play') { const o = P.orbs.find(o => !o.got); if (o) P.tx = Math.max(60, Math.min(CW - 60, o.x)); }
   else if (G?.kind === 'power') P.tx = SPOT;
-  else if (G?.kind === 'guard') P.tx = MID;
+  else if (G?.kind === 'guard' || G?.kind === 'energy') P.tx = MID;
   else if (G?.kind === 'speed') { const mk = P.marks.find(k => k.tapped && !k.got); if (mk) P.tx = mk.x; }
   else { P.idleT -= dt; if (P.idleT <= 0 && Math.abs(P.tx - P.x) < 4) { P.tx = CW * (0.22 + Math.random() * 0.56); P.idleT = 2 + Math.random() * 4; } }
   const d = P.tx - P.x, spd = G ? 330 : 120, moving = Math.abs(d) > 4 && !(P.eatT > 0);
   if (moving) { P.x += Math.sign(d) * Math.min(Math.abs(d), spd * dt); P.fx = Math.sign(d); }
   else if (G?.kind === 'power') P.fx = 1;
   P.ct += dt; P.eatT -= dt; P.stoneHit = Math.max(0, (P.stoneHit || 0) - dt * 3);
-  const f = { fx: P.fx, fy: 0.15, mv: moving && !asleep ? 1 : 0, ds: moving && (G?.kind === 'play' || G?.kind === 'speed') ? 1 : 0, ck: P.ct < 0.7 ? P.ck : null, ct: P.ct, hp: 1, hu: 0, sg: m.stageId ?? 0, cg: 0, st: null };
+  { const aim = P.aim; let wx, wy; // where it looks: straight at you when it stands; three-quarter toward where it walks; at the rune it aims at
+    if (aim) { wx = Math.sign(aim.x - P.x) * 0.6; wy = 0.75; } else if (moving && !asleep) { wx = P.fx * 0.75; wy = 0.6; } else if (G?.kind === 'power') { wx = 0.9; wy = 0.4; } else { wx = 0; wy = 1; }
+    P.lx += (wx - P.lx) * Math.min(1, dt * 6); P.ly += (wy - P.ly) * Math.min(1, dt * 6); }
+  const f = { fx: P.lx, fy: P.ly, mv: moving && !asleep ? 1 : 0, ds: moving && (G?.kind === 'play' || G?.kind === 'speed') ? 1 : 0, ck: P.ct < 0.7 ? P.ck : null, ct: P.ct, hp: 1, hu: 0, sg: m.stageId ?? 0, cg: P.cg || 0, st: null };
   const col = sp.color || '#9fe8ff', H2 = HB, Y = FLOOR + 6;
   // a soft shadow, then the body
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(P.x, Y + 2, HB * 0.3, 13, 0, 0, 7); ctx.fill();
@@ -180,12 +183,23 @@ function frame(now) {
       P.rocks = P.rocks.filter(k => !k.out && !k.got);
       for (const k of P.rocks) { ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(k.rot); ctx.fillStyle = '#7a6a54'; ctx.beginPath(); for (let a = 0; a < 7; a++) { const rr = k.r * (0.75 + ((a * 37) % 10) / 30); ctx.lineTo(Math.cos(a / 7 * 6.283) * rr, Math.sin(a / 7 * 6.283) * rr); } ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-k.r * 0.4, -k.r * 0.5, k.r * 0.5, k.r * 0.3); ctx.restore(); }
       if (P.shield > 0) { P.shield -= dt; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(120,220,255,${P.shield * 2})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(P.x, Y - HB * 0.5, HB * 0.62, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.restore(); } }
+    if (G.kind === 'energy') { G.spawn -= dt; if (G.spawn <= 0 && P.runes.filter(r => !r.hit).length < 3) { G.spawn = 0.6 + Math.random() * 0.4; P.runes.push({ x: CW * (0.12 + Math.random() * 0.76), y: FLOOR - HB * 1.25 - Math.random() * Math.max(60, FLOOR - HB * 1.25 - 150), life: 3.2, r: 30, ph: Math.random() * 6 }); }
+      if (P.charge) { P.charge.t += dt; P.cg = Math.min(1, P.charge.t / 0.35); if (P.charge.t >= 0.35) { const tg = P.charge.rune, sx = P.x, sy = Y - HB * 0.6; P.shots.push({ x: sx, y: sy, x0: sx, y0: sy, tg, t: 0 }); P.ck = 'special'; P.ct = 0; P.cg = 0; P.charge = null; } }
+      for (const sh of P.shots) { sh.t += dt; const u = Math.min(1, sh.t / 0.35); sh.x = sh.x0 + (sh.tg.x - sh.x0) * u; sh.y = sh.y0 + (sh.tg.y - sh.y0) * u - Math.sin(u * Math.PI) * 30;
+        const a = Math.atan2(sh.tg.y - sh.y0, sh.tg.x - sh.x0); if (window.PMEnergy) window.PMEnergy.orb(ctx, sh.x, sh.y, a, HB * 0.28, col, '#ffffff', 'orb', now, 3); else { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(sh.x, sh.y, 14, 0, 7); ctx.fill(); }
+        if (u >= 1 && !sh.done) { sh.done = true; sh.tg.hit = true; sh.tg.life = 0.4; G.score += 2; burstAt(sh.tg.x, sh.tg.y, col); if (window.PMEnergy) P.booms.push({ x: sh.tg.x, y: sh.tg.y, t: 0 }); } }
+      P.shots = P.shots.filter(sh => !sh.done);
+      for (const b of P.booms) { b.t += dt; window.PMEnergy?.burst(ctx, b.x, b.y, HB * 0.8, col, '#ffffff', Math.min(1, b.t / 0.45), now); } P.booms = P.booms.filter(b => b.t < 0.45);
+      for (const r of P.runes) { r.life -= dt; const a = Math.min(1, r.life * 2) * (r.hit ? 0.5 : 1), rr = r.r + Math.sin(t * 4 + r.ph) * 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
+        ctx.strokeStyle = r.hit ? '#ffffff' : '#c8a0ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, rr, 0, 7); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r.x, r.y, rr * 0.6, t * 2 + r.ph, t * 2 + r.ph + 4.4); ctx.stroke();
+        ctx.beginPath(); for (let k = 0; k < 3; k++) { const an = t * -1.5 + k * 2.09 + r.ph; ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + Math.cos(an) * rr * 0.9, r.y + Math.sin(an) * rr * 0.9); } ctx.stroke(); ctx.restore(); }
+      P.runes = P.runes.filter(r => r.life > 0); P.aim = P.charge?.rune || P.shots[0]?.tg || null; }
     if (G.kind === 'speed') { G.spawn -= dt; if (G.spawn <= 0 && !P.marks.some(k => !k.got && !k.gone)) { G.spawn = 0.25; P.marks.push({ x: CW * (0.1 + Math.random() * 0.8), life: 2.2 }); }
       for (const k of P.marks) { k.life -= dt; if (k.life <= 0 && !k.got) k.gone = true; if (k.tapped && !k.got && !k.gone && Math.abs(P.x - k.x) < 18) { k.got = true; G.score += 2; burstAt(k.x, FLOOR, '#5affd0'); } }
       P.marks = P.marks.filter(k => !k.got && !k.gone);
       for (const k of P.marks) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = Math.min(1, k.life); ctx.strokeStyle = `rgba(90,255,208,${a})`; ctx.fillStyle = `rgba(90,255,208,${a * 0.25})`; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.ellipse(k.x, FLOOR + 10, 44, 13, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(k.x, FLOOR - 70 - Math.sin(t * 8) * 8); ctx.lineTo(k.x, FLOOR); ctx.stroke(); ctx.restore(); } }
-    const lbl = { play: 'Tap the orbs!', power: 'Tap fast: strike the stone!', guard: 'Tap the rocks to block!', speed: 'Tap the glowing marks!' }[G.kind];
+    const lbl = { energy: 'Tap the runes to blast them!', play: 'Tap the orbs!', power: 'Tap fast: strike the stone!', guard: 'Tap the rocks to block!', speed: 'Tap the glowing marks!' }[G.kind];
     ctx.fillStyle = 'rgba(8,12,24,.75)'; ctx.fillRect(CW / 2 - 200, 60, 400, 50); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '900 24px Inter, sans-serif';
     ctx.fillText(`${lbl}  ${G.score}  ·  ${Math.max(0, Math.ceil(G.t))}s`, CW / 2, 94); ctx.textAlign = 'start';
     if (G.t <= 0) endGame(); }
@@ -209,6 +223,7 @@ cv.addEventListener('pointerdown', e => {
   if (G?.kind === 'play') { const o = P.orbs.find(o => !o.got && Math.hypot(o.x - x, o.y - y) < 50); if (o) { o.got = true; G.score++; burstAt(o.x, o.y, '#ffd23f'); P.tx = o.x; } return; }
   if (G?.kind === 'power') { const now = performance.now(); if (now - (G.lastTap || 0) < 140) return; G.lastTap = now; if (Math.abs(P.x - SPOT) < 30) { G.score++; P.ck = 'basic'; P.ct = 0; P.stoneHit = 1; burstAt(STONE - 30, FLOOR - 50, '#7ad8ff'); } return; }
   if (G?.kind === 'guard') { const k = P.rocks.find(k => !k.got && Math.hypot(k.x - x, k.y - y) < k.r + 34); if (k) { k.got = true; G.score += 2; P.ck = 'basic'; P.ct = 0; P.shield = 0.5; burstAt(k.x, k.y, '#bfefff'); } return; }
+  if (G?.kind === 'energy') { const r = P.runes.find(r => !r.hit && !r.aimed && Math.hypot(r.x - x, r.y - y) < r.r + 36); if (r && !P.charge) { r.aimed = true; P.charge = { rune: r, t: 0 }; } return; }
   if (G?.kind === 'speed') { const k = P.marks.find(k => !k.tapped && Math.abs(k.x - x) < 70 && y > FLOOR - 140); if (k) k.tapped = true; return; }
   if (Math.abs(x - P.x) < HB * 0.4 && y > FLOOR - HB * 1.1 && y < FLOOR + 30) doAct('pet');
 });
@@ -216,10 +231,10 @@ cv.addEventListener('pointerdown', e => {
 // ---------- care actions ----------
 function startGame(kind) {
   const a = kind === 'play' ? 'play' : 'train'; if (P.game || !canDo(a)) return;
-  P.game = { kind, t: kind === 'play' ? 15 : 10, score: 0, spawn: 0.4, made: 0 }; P.orbs = []; P.rocks = []; P.marks = [];
-  toast({ play: 'Catch the orbs: tap them!', power: 'Power drill: tap fast to strike the training stone!', guard: 'Guard drill: tap the falling rocks to block them!', speed: 'Speed drill: tap a glowing mark and it dashes there!' }[kind]);
+  P.game = { kind, t: kind === 'play' ? 15 : 10, score: 0, spawn: 0.4, made: 0 }; P.orbs = []; P.rocks = []; P.marks = []; P.runes = []; P.shots = []; P.booms = []; P.charge = null; P.cg = 0;
+  toast({ play: 'Catch the orbs: tap them!', power: 'Power drill: tap fast to strike the training stone!', guard: 'Guard drill: tap the falling rocks to block them!', speed: 'Speed drill: tap a glowing mark and it dashes there!', energy: 'Energy drill: tap a sky rune and it blasts it with its power!' }[kind]);
 }
-function endGame() { const G = P.game; P.game = null; P.orbs = []; P.rocks = []; P.marks = []; G.kind === 'play' ? doAct('play', { score: G.score }) : doAct('train', { score: G.score, drill: G.kind }); }
+function endGame() { const G = P.game; P.game = null; P.orbs = []; P.rocks = []; P.marks = []; P.runes = []; P.shots = []; P.charge = null; P.cg = 0; P.aim = null; G.kind === 'play' ? doAct('play', { score: G.score }) : doAct('train', { score: G.score, drill: G.kind }); }
 function canDo(a, item) { const c = pets.get(sel); if (!c) return false; const k = a === 'feed' && item === 'candy' ? 'candy' : a; return !((c.cd?.[k] || 0) > Date.now()); }
 async function doAct(a, extra = {}) {
   if (busy || sel == null) return; busy = true;

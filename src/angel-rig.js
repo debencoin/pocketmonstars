@@ -97,8 +97,11 @@ function draw(ctx, x, y, h, f, col, o = {}) {
   const faint = o.faint > 0 || f.hp <= 0;
   if (!faint) animate(R, f, dt, o); else R.mixer.update(dt * 0.3);
   // turn three-quarter toward where he flies (never edge-on, so the wings stay open)
-  let fxx = f.fx || 0; if (Math.abs(fxx) > 0.15) R.side = fxx > 0 ? 1 : -1;
-  const want = R.side * (f.ds ? 0.95 : 0.72); R.yaw += (want - R.yaw) * Math.min(1, dt * 7);
+  let fxx = f.fx || 0, fyy = f.fy || 0; if (Math.abs(fxx) > 0.15) R.side = fxx > 0 ? 1 : -1;
+  // facing: toward where he looks, but never edge-on (the wings stay open): straight at the camera when he looks down the screen
+  let want = R.side * (f.ds ? 0.95 : 0.72);
+  if (fyy > 0.3) { const lim = f.ds ? 0.95 : 0.75; want = Math.max(-lim, Math.min(lim, Math.atan2(-fyy, fxx) + Math.PI / 2)); }
+  R.yaw += (want - R.yaw) * Math.min(1, dt * 7);
   R.root.rotation.set(0, R.yaw, 0);
   // flight: high off the ground, bobbing with the wingbeat, pitched and banked into the way he goes; a dash is a swoop
   const run = f.mv || f.ds, fy = f.fy || 0, bob = Math.sin(nowS * 4.9) * 0.07;
