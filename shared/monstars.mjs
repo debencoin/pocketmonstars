@@ -368,13 +368,15 @@ export function traitSignature(speciesId, t) {
 
 /** A specific, owned Monstar: species + class + DNA + level. */
 export class Monstar {
-  constructor({ speciesId, dna = null, serial = null, originOwner = null, owner = null, asset = null, level = null, exp = 0, collection = null, parents = null, fusion = null }) {
+  constructor({ speciesId, dna = null, serial = null, originOwner = null, owner = null, asset = null, level = null, exp = 0, collection = null, parents = null, fusion = null, cap = null }) {
     const sp = SPECIES[speciesId];
     if (!sp) throw Error('Unknown species ' + speciesId);
     this.species = sp; this.cls = sp.cls; this.dna = dna; this.serial = serial;
     this.originOwner = originOwner; this.owner = owner; this.asset = asset;
     this.exp = Math.max(0, Math.floor(exp || 0));
-    this.level = level ?? levelForExp(this.exp);
+    // Raise: a Monstar only climbs the levels its owner has unlocked by raising it (`cap`); battle EXP beyond that waits in the bank
+    this.cap = cap ?? (level != null && levelForExp(this.exp) > level ? level : null);
+    this.level = level ?? Math.min(levelForExp(this.exp), this.cap ?? MAX_LEVEL);
     if (level != null && this.exp < expForLevel(level)) this.exp = expForLevel(level);
     this.collection = collection || sp.collection; this.parents = parents;
     this.fusion = fusion != null && SPECIES[fusion] && fusion !== speciesId ? fusion : null; // bred benders carry the other parent's powers
@@ -408,8 +410,8 @@ export class Monstar {
     ];
   }
   toJSON() {
-    const p = levelProgress(this.exp);
-    return { fusion: this.fusion, fusedWith: this.fusion != null ? SPECIES[this.fusion].name : null, form: formName(this.species, this.stage.id), speciesId: this.species.id, tier: this.species.tier || null, name: this.displayName, type: this.type, className: this.className, passive: this.cls.passive,
+    const p0 = levelProgress(this.exp), locked = p0.level > this.level, p = locked ? { into: expToNext(this.level), need: expToNext(this.level) } : p0;
+    return { careLocked: locked, cap: this.cap, fusion: this.fusion, fusedWith: this.fusion != null ? SPECIES[this.fusion].name : null, form: formName(this.species, this.stage.id), speciesId: this.species.id, tier: this.species.tier || null, name: this.displayName, type: this.type, className: this.className, passive: this.cls.passive,
       dna: this.dna, serial: this.serial, originOwner: this.originOwner, owner: this.owner, asset: this.asset, traits: this.traits, stats: this.stats,
       level: this.level, exp: this.exp, expInto: p.into, expNeed: p.need, stage: this.stage.name, stageId: this.stage.id,
       collection: this.collection, legendary: !!this.species.legendary, parents: this.parents };

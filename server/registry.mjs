@@ -3,7 +3,7 @@
 // Levels (EXP) are stored here; Legendary and Bred collections are created here too.
 import { createHash, randomBytes } from 'node:crypto';
 import { PublicKey } from '@solana/web3.js';
-import { WILD_ONE_IDS, HERO_IDS, SALE_IDS, STARTER_IDS, expForLevel as expAt, legendaryIdsFor, nftArt, SPECIES, GENESIS_IDS, LEGENDARY_IDS, WILD_IDS, RARITIES, Monstar, traitsFromDna, traitSignature, composeDna, rarityIndex, expForLevel } from '../shared/monstars.mjs';
+import { WILD_ONE_IDS, HERO_IDS, SALE_IDS, STARTER_IDS, expForLevel as expAt, levelForExp, legendaryIdsFor, nftArt, SPECIES, GENESIS_IDS, LEGENDARY_IDS, WILD_IDS, RARITIES, Monstar, traitsFromDna, traitSignature, composeDna, rarityIndex, expForLevel } from '../shared/monstars.mjs';
 
 export function deriveDna(owner, speciesId, nonce) {
   return createHash('sha256').update(`pocketmonstars:dna:v1:${owner}:${speciesId}:${nonce}`).digest('hex');
@@ -32,6 +32,9 @@ export class Registry {
     this.db = db;
     this.legendaryOwner = legendaryOwner ? new PublicKey(legendaryOwner).toBase58() : null;
     this.royalOwner = royalOwner ? new PublicKey(royalOwner).toBase58() : null;
+    // Raise: the highest level each Monstar has unlocked by being raised. Monstars that existed before keep the level they have.
+    if (!db.prepare("SELECT 1 FROM pragma_table_info('monstars') WHERE name='care_lv'").get()) db.exec('ALTER TABLE monstars ADD COLUMN care_lv INTEGER');
+    { const rows = db.prepare('SELECT serial, exp FROM monstars WHERE care_lv IS NULL').all(), up = db.prepare('UPDATE monstars SET care_lv=? WHERE serial=?'); for (const r of rows) up.run(levelForExp(r.exp || 0), r.serial); }
     // one-time: legendaries used to hatch at level 80; reset those to level 1 Infants
     db.exec('CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT)');
     if (!db.prepare("SELECT 1 FROM meta WHERE k='legend-infants-v1'").get()) {
@@ -89,8 +92,8 @@ export class Registry {
       for (let nonce = 0; nonce < 1000; nonce++) {
         const dna = dnaFor(nonce), sig = traitSignature(speciesId, traitsFromDna(dna));
         if (this.db.prepare('SELECT serial FROM monstars WHERE dna=? OR trait_sig=?').get(dna, sig)) continue; // never repeat a Monstar
-        this.db.prepare('INSERT INTO monstars(species,origin_owner,owner,dna,trait_sig,nonce,genesis,collection,exp,parents,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
-          .run(speciesId, originOwner, owner, dna, sig, nonce, genesis ? 1 : 0, collection, exp, parents, Date.now());
+        this.db.prepare('INSERT INTO monstars(species,origin_owner,owner,dna,trait_sig,nonce,genesis,collection,exp,parents,created_at,care_lv) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
+          .run(speciesId, originOwner, owner, dna, sig, nonce, genesis ? 1 : 0, collection, exp, parents, Date.now(), levelForExp(exp || 0));
         this.db.exec('COMMIT');
         return this.get(this.db.prepare('SELECT serial FROM monstars WHERE dna=?').get(dna).serial);
       }
@@ -218,6 +221,7 @@ export class Registry {
   byAsset(asset) { const row = this.db.prepare('SELECT * FROM monstars WHERE asset=?').get(asset); return row ? this.toMonstar(row) : null; }
   ownedBy(owner) { return this.db.prepare('SELECT * FROM monstars WHERE owner=? ORDER BY collection DESC, serial').all(owner).map(r => this.toMonstar(r)); }
 
+  setCareLv(serial, lv) { this.db.prepare('UPDATE monstars SET care_lv=MAX(COALESCE(care_lv, 1), ?) WHERE serial=?').run(Math.floor(lv), serial); return this.get(serial); }
   setExp(serial, exp) { this.db.prepare('UPDATE monstars SET exp=MAX(exp, ?) WHERE serial=?').run(Math.floor(exp), serial); return this.get(serial); }
   bindAsset(serial, asset, signature) {
     const r = this.db.prepare('UPDATE monstars SET asset=?, mint_signature=? WHERE serial=? AND asset IS NULL').run(asset, signature, serial);
@@ -234,7 +238,7 @@ export class Registry {
   }
   toMonstar(row) {
     return new Monstar({ speciesId: row.species, dna: row.dna, serial: row.serial, originOwner: row.origin_owner, owner: row.owner, asset: row.asset,
-      exp: row.exp || 0, collection: row.collection || SPECIES[row.species].collection, parents: row.parents || null, fusion: this.fusionOf(row) });
+      exp: row.exp || 0, collection: row.collection || SPECIES[row.species].collection, parents: row.parents || null, fusion: this.fusionOf(row), cap: row.care_lv ?? null });
   }
 }
 

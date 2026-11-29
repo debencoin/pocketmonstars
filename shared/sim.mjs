@@ -203,7 +203,7 @@ function makeFighter(monstar, side, teamMax = 0) {
     sg: stageFor(monstar.level).id, shield: monstar.traits?.shield ?? 70, side, teamMax: Math.round((teamMax || s.hp) * BATTLE_HP), mon: monstar, speciesId: sp.id, charger: CHARGERS.has(sp.name), chg: 0, type: monstar.type, mods: monstar.cls.mods, stats: s,
     styles: { basic: sp.basicStyle || 'projectile', special: (monstar.kit || sp.kit)?.special?.style || monstar.specialStyle || sp.specialStyle || 'beam' }, kit: monstar.kit || sp.kit, burstT: 0, guardKind: null,
     motion: MOTION[sp.motion] ? sp.motion : 'pounce',
-    level: monstar.level, exp: monstar.exp, expGained: 0,
+    level: monstar.level, exp: monstar.exp, expGained: 0, cap: monstar.cap ?? null,
     x: side === 0 ? 170 : ARENA.w - 170, y: ARENA.h / 2 + 20, vx: 0, vy: 0,
     fx: side === 0 ? 1 : -1, fy: 0, hp: Math.round(s.hp * BATTLE_HP), maxHp: Math.round(s.hp * BATTLE_HP), energy: 100,
     cd: { basic: 0, special: 1.5, dash: 0, guard: 0, asc: 4 }, aura: !!sp.aura, asc: 0, ascT: 0, bf: 0, bfDmg: 0, bfOn: !!sp.battleForms, iframes: 0, dashT: 0, dvx: 0, dvy: 0, guardT: 0,
@@ -405,7 +405,7 @@ function collide(f) {
 function gainExp(m, f, amount, events) {
   if (amount <= 0) return;
   f.exp += amount; f.expGained += amount;
-  while (f.level < MAX_LEVEL && f.exp >= expForLevel(f.level + 1)) {
+  while (f.level < MAX_LEVEL && (f.cap == null || f.level < f.cap) && f.exp >= expForLevel(f.level + 1)) { // (Raise: no higher than the levels raising has unlocked)
     const before = stageFor(f.level), ratio = f.hp / f.maxHp;
     f.level++;
     f.stats = statsAt(f.mon, f.level);

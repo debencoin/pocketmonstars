@@ -24,7 +24,7 @@ style.textContent = `
 #raise .rs-pick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 #raise .rs-pick::-webkit-scrollbar{display:none}
 #raise .rs-pick .gd-pick{flex:0 0 58px;padding:2px}#raise .rs-pick .gd-pick img{max-width:34px}#raise .rs-pick .gd-pick small{font-size:9px;line-height:1.1}
-#raise .rs-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b1020;height:clamp(300px,calc(100svh - 400px),620px)}
+#raise .rs-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b1020;height:clamp(290px,calc(100svh - 450px),620px)}
 #raise canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
 #raise .rs-hud{position:absolute;left:10px;top:8px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:800;font-size:15px;text-shadow:0 2px 4px #000}
 #raise .rs-hud small{display:block;font-weight:600;font-size:12px;opacity:.9}
@@ -46,6 +46,8 @@ style.textContent = `
 #raise .rs-dot{width:22px;height:22px;border-radius:50%;box-shadow:inset -4px -4px 5px rgba(0,0,0,.35),0 0 10px currentColor}
 #raise .rs-info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:12px;font-weight:700;color:var(--muted);margin-top:8px}
 #raise .gd-pick small.rs-mood{color:#ffd23f}
+#raise .rs-cp i{background:linear-gradient(90deg,#b07aff,#5affd0)}
+#raise .rs-info b{color:#fff}#raise .rs-info .rs-lock{color:#ffb04a}#raise .rs-val{color:#5affd0}
 #raise details{margin-top:12px}#raise summary{cursor:pointer;font-weight:800}`;
 document.head.appendChild(style);
 
@@ -56,14 +58,14 @@ sec.innerHTML = `<div class="rs-top"><h1>Raise</h1><span class="pill"><i class="
     <div class="rs-stage" id="rsStage"><canvas id="rsCanvas" aria-label="Your Monstar's home"></canvas>
       <div class="rs-hud"><div id="rsName"></div><div id="rsMood" style="text-align:right"></div></div>
       <div class="rs-toast" id="rsToast" style="opacity:0"></div>
-      <div class="rs-low"><div class="rs-meters" id="rsMeters"></div><div class="rs-exp"><i id="rsExp"></i></div></div></div>
+      <div class="rs-low"><div class="rs-meters" id="rsMeters"></div><div class="rs-exp"><i id="rsExp"></i></div><div class="rs-exp rs-cp"><i id="rsCp"></i></div></div></div>
     <div class="rs-grid" id="rsGrid"></div>
-    <div class="rs-info"><span id="rsLv"></span><span id="rsToday"></span><span id="rsTame"></span><span id="rsRanks"></span></div>
+    <div class="rs-info"><span id="rsLv"></span><span id="rsUnlock"></span><span id="rsVal" class="rs-val"></span><span id="rsToday"></span><span id="rsTame"></span><span id="rsRanks"></span></div>
   </div>
   <details><summary>How raising works</summary><p class="muted">Raise any of your Monstars, even the ones you caught in the wild. Its Food, Joy, Energy and Hygiene drop in real time, even while the game is closed.
-    <b>Every Monstar starts wild at heart:</b> until you tame it (Bond ${30}) it may back away from you, it won't train, and care gives less EXP. Feed it (each Monstar has a secret favourite berry), play with it and pet it to win its trust.
+    <b>Every Monstar starts wild at heart:</b> until you tame it (its Bond reaches its own taming goal: easy wild Monstars need 20, the rarest special Monstars up to 60) it may back away from you, it won't train, and care gives less EXP. Feed it (each Monstar has a secret favourite berry), play with it and pet it to win its trust.
     Once tamed, train it in four drills: <b>Power</b> (strike the training stone), <b>Guard</b> (block the falling rocks), <b>Speed</b> (dash to the glowing marks) and <b>Energy</b> (practise its power moves on the sky runes). Each drill has its own rank.
-    <b>Every act of care gives EXP and levels your Monstar up</b>, up to a daily limit. A meter at 10 or below is a slip-up: slip-ups cut the EXP until they wear off. Come back every day for a streak bonus.</p></details>`;
+    <b>Every level needs raising as well as EXP:</b> care earns raising points (the purple bar), and each level unlocks once there are enough. Battle EXP beyond that waits until you raise it. Hard-to-tame Monstars need more raising for every level. Care also gives EXP, up to a daily limit. <b>Raised value:</b> raising adds to what your Monstar is worth in SOL (its level, being tamed, its Bond, training ranks and daily streak, and how hard it is to tame); the value shows here, on the Market and on its NFT. A meter at 10 or below is a slip-up: slip-ups cut the EXP until they wear off. Come back every day for a streak bonus.</p></details>`;
 
 let pets = new Map(), sel = null, timer = null, timer2 = null, raf = 0, busy = false;
 const mine = () => (API?.mine?.() || []);
@@ -266,7 +268,7 @@ function render() {
   if (signed && !list.length) q('rsSignin').innerHTML = '<p class="pv-note">You have no Monstars to raise yet. Catch one in the Wild Expedition or get one in the Market.</p>';
   if (!signed || !list.length) return;
   if (sel == null || !monOf(sel)) sel = list[0].serial;
-  const pick = list.map(m => { const c = pets.get(m.serial); return `<button class="gd-pick" data-sr="${m.serial}" aria-pressed="${m.serial === sel}"><img src="${PA.spriteSrc(m.speciesId, m.stageId)}" alt="${esc(m.form || m.name)}"><small>Lv${m.level}</small>${c ? `<small class="rs-mood">${esc(c.mood)}</small>` : ''}</button>`; }).join('');
+  const pick = list.map(m => { const c = pets.get(m.serial); return `<button class="gd-pick" data-sr="${m.serial}" aria-pressed="${m.serial === sel}"><img src="${PA.spriteSrc(m.speciesId, m.stageId)}" alt="${esc(m.form || m.name)}"><small>Lv${m.level}</small>${c ? `<small class="rs-mood">${c.locked ? 'Raise me!' : esc(c.mood)}</small>` : ''}</button>`; }).join('');
   if (q('rsPick').dataset.h !== pick) { q('rsPick').innerHTML = pick; q('rsPick').dataset.h = pick;
     q('rsPick').querySelectorAll('[data-sr]').forEach(x => x.onclick = () => { sel = Number(x.dataset.sr); P.x = P.tx = MID; P.game = null; P.orbs = []; menu = 'main'; render(); }); }
   const m = monOf(sel), c = pets.get(sel); if (!m) return;
@@ -274,8 +276,12 @@ function render() {
   q('rsLv').textContent = `Lv${m.level} · ${m.expInto ?? 0}/${m.expNeed ?? 1} EXP`; q('rsExp').style.width = Math.min(100, 100 * (m.expInto || 0) / (m.expNeed || 1)) + '%';
   if (!c) return;
   q('rsMood').innerHTML = `${esc(c.mood)}<small>Care ×${c.quality}${c.slips ? ` · ${c.slips} slip-up${c.slips > 1 ? 's' : ''}` : ''}</small>`;
-  q('rsToday').textContent = `Care EXP today ${c.today}/${c.cap}`; q('rsStreak').textContent = c.streak;
-  q('rsTame').textContent = c.tamed ? '✓ Tamed' + (c.fav ? ` · loves ${BERRIES.find(b => b[0] === c.fav)?.[1]} Berries` : '') : `Wild: Bond ${c.bond}/${c.tameAt} to tame`;
+  q('rsToday').textContent = `Care EXP today ${c.today}/${c.cap}`;
+  q('rsCp').style.width = Math.min(100, 100 * c.cp / (c.cpNeed || 1)) + '%';
+  q('rsUnlock').innerHTML = c.careLv > m.level ? `Lv${c.careLv} unlocked by raising: earn the EXP to reach it`
+    : c.locked ? `<b class="rs-lock">EXP is ready: raise it to unlock Lv${m.level + 1} (${c.cp}/${c.cpNeed})</b>` : `Raise to unlock Lv${m.level + 1}: ${c.cp}/${c.cpNeed}`;
+  q('rsVal').textContent = c.value ? `Raised value ≈ ${c.value.sol} SOL` : ''; q('rsStreak').textContent = c.streak;
+  q('rsTame').textContent = (c.tamed ? '✓ Tamed' + (c.fav ? ` · loves ${BERRIES.find(b => b[0] === c.fav)?.[1]} Berries` : '') : `Wild: Bond ${c.bond}/${c.tameAt} to tame`) + ` · ${c.diffLabel} to tame`;
   q('rsRanks').textContent = c.tamed ? DRILLS.map(([id, n]) => `${n} R${c.train?.[id]?.rank || 0}`).join(' · ') : '';
   q('rsMeters').innerHTML = METERS.map(([k, n, col]) => `<div class="rs-m${k !== 'bond' && c[k] <= 20 ? ' low' : ''}"><b><span>${n}</span><span>${c[k]}</span></b><div class="rs-bar"><i style="width:${c[k]}%;background:${col}"></i></div></div>`).join('');
   const gh = grid(); if (q('rsGrid').dataset.h !== gh) { q('rsGrid').innerHTML = gh; q('rsGrid').dataset.h = gh; } paintButtons(); fit();

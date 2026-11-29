@@ -328,7 +328,7 @@ export function createServer({ config = CONFIG, chain = new SolanaChain(config.r
     'POST /api/monstars/sync': async req => { const b = await body(req), m = registry.get(Number(b.serial));
       if (!m?.asset) throw Error('Not minted yet.'); return registry.setOwner(m.serial, await nft.ownerOf(m.asset)).toJSON(); },
     'GET /api/market': () => ({ listings: db.prepare("SELECT * FROM listings WHERE state='active' ORDER BY id DESC LIMIT 200").all()
-      .map(l => ({ ...l, monstar: registry.byAsset(l.asset)?.toJSON() || null })) }),
+      .map(l => { const mon = registry.byAsset(l.asset); return { ...l, monstar: mon?.toJSON() || null, raised: mon ? raise.summary(mon) : null }; }) }),
     'POST /api/market/list': async req => { const w = needWallet(req), b = await body(req), m = registry.get(Number(b.serial));
       if (!m?.asset) throw Error('Mint this Monstar before listing it.'); masterOnlyCheck(m, w); const price = BigInt(b.priceLamports);
       if (price < 10_000n) throw Error('Minimum price is 0.00001 SOL.');
@@ -433,7 +433,10 @@ export function createServer({ config = CONFIG, chain = new SolanaChain(config.r
       let m;
       if (req.method === 'GET' && (m = url.pathname.match(/^\/api\/meta\/(\d+)\.json$/))) {
         const mon = registry.get(Number(m[1])); if (!mon) return send(res, 404, { error: 'Unknown Monstar' });
-        return send(res, 200, metadataJson(mon, config.publicUrl, config.royaltyBps));
+        const md = metadataJson(mon, config.publicUrl, config.royaltyBps), rs = raise.summary(mon); // + what raising has made of it
+        md.attributes = [...(md.attributes || []), { trait_type: 'Raised Value (SOL)', value: rs.value.sol }, { trait_type: 'Tamed', value: rs.tamed ? 'Yes' : 'No' },
+          { trait_type: 'Bond', value: rs.bond }, { trait_type: 'Tame Difficulty', value: rs.diffLabel }, ...Object.entries(rs.train || {}).map(([k, v]) => ({ trait_type: k[0].toUpperCase() + k.slice(1) + ' Rank', value: v.rank }))];
+        return send(res, 200, md);
       }
       if (req.method === 'GET' && url.pathname === '/api/meta/collection.json') return send(res, 200, { name: 'PocketMonstars', symbol: 'MONSTAR', description: 'One-of-a-kind Monstars. Every DNA is unique.', image: `${config.publicUrl}/art/soloryx.png` });
       if (req.method === 'GET' && (m = url.pathname.match(/^\/api\/monstars\/(\d+)$/))) { const mon = registry.get(Number(m[1])); return mon ? send(res, 200, mon.toJSON()) : send(res, 404, { error: 'Unknown Monstar' }); }

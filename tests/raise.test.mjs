@@ -6,6 +6,8 @@ import { openDb } from '../server/db.mjs';
 import { Registry } from '../server/registry.mjs';
 import { Raise } from '../server/raise.mjs';
 import * as R from '../shared/raise.mjs';
+import * as M from '../shared/monstars.mjs';
+import * as SIM from '../shared/sim.mjs';
 
 const H = R.HOUR;
 test('the meters drop in real time while the game is closed, slip-ups count, sleep restores energy', () => {
@@ -29,14 +31,29 @@ test('care gives EXP: more when well cared for; a daily cap; cooldowns; the favo
   const sl = R.fresh(t0); sl.energy = 30; R.act(sl, 'sleep', { now: t0 }); assert.throws(() => R.act(sl, 'play', { now: t0 + 5000 }), /asleep/);
 });
 
-test('the server: only your own Monstars, wild-caught ones too; care EXP levels them up', () => {
+test('the server: only your own Monstars; every level needs raising as well as EXP; battle EXP waits in the bank', () => {
   const db = openDb(':memory:'), reg = new Registry(db), raise = new Raise(db, reg), w = Keypair.generate().publicKey.toBase58(), o = Keypair.generate().publicKey.toBase58();
-
-  const m = reg.claimAll(w)[0], lv0 = m.level, exp0 = m.exp;
+  const m = reg.claimAll(w)[0], lv0 = m.level;
   assert.ok(raise.list(w).some(p => p.serial === m.serial));
   assert.throws(() => raise.act(o, m.serial, 'pet'), /not yours/);
-  let t = Date.now(), total = 0; for (let i = 0; i < 40; i++) { t += 200_000; try { total += raise.act(w, m.serial, i % 2 ? 'play' : 'train', { score: 40 }, t).exp; } catch {} db.prepare("UPDATE raise SET data=json_set(data, '$.energy', 100, '$.food', 100, '$.tamed', json('true')) WHERE serial=?").run(m.serial); }
-  const after = reg.get(m.serial); assert.equal(after.exp, exp0 + total); assert.ok(after.level > lv0, 'it levelled up from care');
+  reg.setExp(m.serial, m.exp + 5000); // lots of battle EXP...
+  assert.equal(reg.get(m.serial).level, lv0, '...but no level without raising'); assert.ok(reg.get(m.serial).toJSON().careLocked);
+  let t = Date.now(); for (let i = 0; i < 60; i++) { t += 200_000; try { raise.act(w, m.serial, i % 2 ? 'play' : 'train', { score: 40 }, t); } catch {} db.prepare("UPDATE raise SET data=json_set(data, '$.energy', 100, '$.food', 100, '$.tamed', json('true')) WHERE serial=?").run(m.serial); }
+  const after = reg.get(m.serial); assert.ok(after.level > lv0, 'raising unlocked the levels the EXP had earned');
+  assert.ok(after.level <= lv0 + 3, 'at most two levels of raising a day (plus the one waiting)');
+  const S = await_sim(); const mon = reg.get(m.serial); const f = S.createMatch(mon, mon, { auto: false }).fighters[0]; assert.equal(f.cap, mon.cap);
+});
+
+function await_sim() { return SIM; }
+
+test('tame difficulty: every species its own, the special ones hardest; raised value grows with raising', () => {
+  const sp = n => M.SPECIES.find(x => x.name === n), easy = R.difficultyOf(M.SPECIES[M.WILD_IDS[0]]);
+  for (const n of ['ANU', 'Boaz', 'COVO', 'Jachin', 'Enki']) assert.ok(R.difficultyOf(sp(n)) > 2.8);
+  assert.ok(easy < 1.5 && R.tameAtFor(easy) < R.tameAtFor(R.difficultyOf(sp('ANU'))));
+  assert.ok(new Set(['ANU', 'Enki', 'Jachin', 'Rikkolo', 'Voltz'].map(n => R.difficultyOf(sp(n)))).size >= 4, 'each special one different');
+  assert.ok(R.careNeed(10, 3) > R.careNeed(10, 1));
+  const s = R.fresh(), v0 = R.valueOf(sp('ANU'), 1, s).sol; s.tamed = true; s.bond = 80; s.streak = 10; s.train = { power: 200, guard: 0, speed: 0, energy: 50 };
+  assert.ok(R.valueOf(sp('ANU'), 30, s).sol > v0 * 2); assert.ok(R.valueOf(sp('ANU'), 1, R.fresh()).sol > R.valueOf(M.SPECIES[M.WILD_IDS[0]], 1, R.fresh()).sol);
 });
 
 test('taming: a wild-hearted Monstar will not train until its Bond is high enough; drills build their own ranks', () => {
