@@ -140,3 +140,14 @@ test('the Spirit Orb: fills over the fight, released it flies at the rival and a
   let hit = null; for (let i = 0; i < 60 && !hit; i++) hit = S.step(m).find(e => e.type === 'hit' && e.attacker === 0);
   assert.ok(hit && hit.crit, 'a critical hit'); assert.ok(S.snapshot(m).f[0].ob < 100);
 });
+
+test('God Particle: the strongest Monstar; Mass Collapse gives crushing mass; the Big Bang is a critical blast that stuns and heals it', async () => {
+  const S = await import('../shared/sim.mjs'), M = await import('../shared/monstars.mjs'), sp = M.SPECIES.find(s => s.name === 'God Particle');
+  assert.ok(sp && sp.boost >= Math.max(...M.SPECIES.filter(s => s !== sp).map(s => s.boost || 1)), 'the strongest boost');
+  assert.ok(!M.WILD_IDS.includes(sp.id) && CONFIG.masterOnly[sp.id]); assert.equal(sp.kit.special.status, 'mass');
+  const m = S.createMatch(new M.Monstar({ speciesId: sp.id, level: 10 }), new M.Monstar({ speciesId: M.WILD_IDS[0], level: 10 }), { auto: false });
+  const G = m.fighters[0]; G.hp = Math.round(G.maxHp / 2); const hp0 = G.hp; G.ult = 100; G.input = S.sanitizeInput({ mega: true, ax: 1 }); m.fighters[1].input = S.sanitizeInput({});
+  assert.ok(S.step(m).some(e => e.type === 'bigbang')); G.input = S.sanitizeInput({});
+  let crit = null; for (let i = 0; i < 120 && !crit; i++) crit = S.step(m).find(e => e.type === 'hit' && e.attacker === 0 && e.crit);
+  assert.ok(crit, 'a critical blast'); for (let i = 0; i < 5; i++) S.step(m); assert.ok(G.hp > hp0, 'it heals');
+});

@@ -89,6 +89,7 @@ function draw3D(ctx, n, x, y, h, f, col) {
   const o = { name: n, i: 9, now: performance.now() };
   const W = window;
   if (W.PMCreature?.has(n)) return W.PMCreature.ready(n) && W.PMCreature.draw(ctx, x, y, h, f, col, o);
+  if (W.PMParticle?.has(n)) return W.PMParticle.ready(n) && W.PMParticle.draw(ctx, x, y, h, f, col, o);
   if (W.PMAngel?.has(n)) return W.PMAngel.ready(n) && W.PMAngel.draw(ctx, x, y, h, f, col, o);
   if (W.PMBoss?.has(n)) return W.PMBoss.ready(n) && W.PMBoss.draw(ctx, x, y, h, f, col, o);
   if (W.PMGirl?.has(n)) return W.PMGirl.ready(n) && W.PMGirl.draw(ctx, x, y, h, f, col, o);

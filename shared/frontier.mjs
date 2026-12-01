@@ -895,6 +895,18 @@ Object.assign(CHK_SIG, {
     names: ['Trance Eye II', 'Gravefeather Storm', 'Dominion of Night'], forms: ['Boaz', 'Boaz', 'Boaz', 'Risen Boaz', 'Elder Boaz', 'Boaz, Pillar of Strength'] },
 });
 
+// God Particle: the field that gives everything its mass, a living network of light around one blazing particle. The strongest
+// Monstar of all. It floats; it never walks. Founder's wallet, never wild, only the founder may sell it.
+Object.assign(CHK_SIG, {
+  'God Particle': { type: 'ASTRAL', cls: 'deity', title: 'The Field of All Things', female: false, main: '#c060ff', el2: 'field', motion: 'hover',
+    sig: { basic: { name: 'Higgs Thread', look: 'gp_thread', homing: true, power: 1.85, note: 'Tap: threads of living light that seek the rival. Hold: the particle at its heart swells into a white star, then flies out twice.' },
+      special: { name: 'Mass Collapse', style: 'beam', look: 'gp_field', status: 'mass', power: 1.95, note: 'A beam of the field itself: the rival is given crushing mass, so it can barely move and takes more damage.' },
+      dash: { kind: 'blink', name: 'Quantum Tunnel', note: 'It is here, then there: it tunnels through space and appears further on.', dist: 1.9, cd: 0.55 },
+      guard: { kind: 'reflect', name: 'Symmetry Break', note: 'The field folds around it; every shot is turned back on whoever fired it.', time: 1.4, cd: 4.6 },
+      mega: { kind: 'bigbang', name: 'Big Bang', note: 'All the light in the arena collapses into one point on the rival, then a new universe is born: an enormous critical blast that stuns every rival and heals it.', power: 2.5, size: 1.7 } },
+    names: ['Mass Collapse II', 'Higgs Storm', 'The First Light'], forms: ['God Particle', 'God Particle', 'God Particle', 'Awakened God Particle', 'Primordial God Particle', 'God Particle, the Field of All Things'] },
+});
+
 const CHK = name => {
   const k0 = CHK_SIG[name], ix = Object.keys(CHK_SIG).indexOf(name), tw = (o, ...f) => { const r = { ...o }; for (const x of f) r[x] = +(r[x] + ix * 0.004).toFixed(3); return r; }; // every Chosen One has its own dash and guard numbers
   const k = { ...k0, sig: { ...k0.sig, dash: tw(k0.sig.dash, 'dist', 'cd'), guard: tw(k0.sig.guard, 'time', 'cd') } };
@@ -1113,3 +1125,6 @@ export const ELDERS = ['Enki', 'ANU'].map(n => ({ ...CHK(n), master: undefined, 
 
 // Jachin and Boaz: in the founder's wallet, never wild, only the founder may sell them. No aura: they already glow.
 export const FALLEN = ['Jachin', 'Boaz'].map(n => ({ ...CHK(n), master: undefined, legendary: undefined, legendFor: undefined, bender: undefined, elite: undefined, aura: undefined, boost: 1.36 }));
+
+// God Particle: the strongest Monstar of all. In the founder's wallet, never wild, only the founder may sell it.
+export const PRIMORDIAL = ['God Particle'].map(n => ({ ...CHK(n), master: undefined, legendary: undefined, legendFor: undefined, bender: undefined, elite: undefined, aura: undefined, unique: true, boost: 1.48, speedBoost: 1.3 }));

@@ -2,7 +2,7 @@
 // PocketMonstars pixel arena renderer: a 320x180 native-resolution battlefield scaled up with crisp pixels.
 // Draws animated pixel Monstars and a hand-built animation for every power. Exposes window.PMArena.
 (() => {
-const NAMES = ["cindercub","mossprout","ripplefin","voltwing","duskhorn","pebblit","frostuft","bloomtail","soloryx","seraphon","psyvolt","blazebuck","cinderwyrm","pyrofinch","magmole","emberjack","coralisk","bubblyn","clawtide","abyssquid","wavewing","thornox","fernling","mantiseed","acornaut","lilypadra","zapurr","ohmoth","voltusk","joltail","gloomwisp","nocturrow","shadefang","hexmask","quarrox","fossilith","geodillo","cragcrab","glacielk","snowpuff","icicrow","rimewyrm","cometail","lunaroo","orbitron","mindmoth","oracub","prismeye","toxitoad","mycospore","stingrex","viperoot","gearhound","rivetbot","bladewing","ironshell","zephyrkit","galeon","whirlwisp","drakelet","skyrex","aurielle","valkyra","nimbiel","aeonox","anuvax","enlilor","enkiryn","inannox","utuflare","nannamoth","marduzar","tiamaw","ninhurra","lamassor","shedulon","apkalith","anzurok","humbaroth","pazuzar","mushussar","nergalith","ereshkyl","nabuscribe","ziggurok","semyazar","azazelith","armarok","baraqion","kokabyx","tamiren","ramielon","danelith","ezeqor","sarielle","shamsor","arakor","penemyr","nephilox","grigoran","ophanex","irinyx","eyelurk","gazewing","vigilon","nyxara","serqeth","kaelor","lumiyah","thothex","khonsar","selenox","amunrah","azarath","setekh","horuskai","neferion","ptahmos","khepron","osirak","isisra","rasolar","anuket","anupex","nefertek","ninshara","kingaru","lahmuron","gulani","zababor","shalira","nisabel","ninurtax","solarch","voltaris","gravitas","aegiron","nightvale","blazewing","magmara","tidebreaker","coralon","hailstrike","frostbyte","quakefist","bouldra","galeforce","vortexa","thornheart","verdantia","nebulor","comettra","mindlock","psyra","steelbrand","ferronix","shadowstep","duskara","joltrix","ampere","drakonis","runeguard","sentrion","tidewen","marovek","granitus","terrala","pyreska","emberon","zephyrine","aerokai","voltessa","thundrik","tempestro","aurorex","titanor","phantomir","pyronyx","chronar","stormvane","bulwarkus","venomaw","quasarion","gorrath","starlara","lumivra","frostelle","blazara","sylphra","galdris","skyvar","windrik","aeromar","cyrran","aerisa","sylvane","zephra","windara","skylis","breezo","nimbra","cirrus","aeralyn","zephyl","tidegale","mistral","rainor","oceara","glacia","dustan","rockwen","sandor","terrai","quarra","emberwind","ashra","blazor","flarissa","pyrrin","voltair","sparra","thundro","zappira","boltan","covo","cova","aquari","rokko","blazen","gusti","voltz","kena","aurelia","amyah","dashi","bolo","swish","kapri","nyla","verdo","bunzo","tigo","vikko","noxx","anpurak","wepwarr","khemtek","duatron","selqira","isetra","ptahrex","khnumek","apisor","wadjeth","terrok","zephar","tydal","ignar","azaelion","spira","aerix","bouldar","nerin","zuri","verdex","akena","azaelionvoid","azmara","kaelion","malakar","nymara","solarius","zayron","pyrelion","glacion","rosalis","thalassa","dawnward","verdantcrown","suncresttide","amethystlynx","cinderblade","verdantfang","lionregent","cyanshade","sunpharaoh","orbitranger","reactoralchemist","stormcaller","crimsonronin","crownstreet","halosentinel","emberwarden","nerida","ignessa","terrasa","zephyra","etheria","eclipsesovereign","tideweaver","emberweaver","voltweaver","stoneweaver","haloslinger","sarielthewatcher","neraththenephilim","enkartheanunnaki","thornmaw","cinderwing","crimsonharrow","briarcoil","abysssiren","brineviper","gildedasp","nulllancer","rifttalon","hydramatron","icebackravager","paleclaw","sableossuary","lanternreaper","briarinquisitor","ashscalebulwark","rimeforgedsentinel","stormhornrevenant","whitehorncolossus","goldendreadchimera","rikkolo","terra","pyra","zephyria","nexus","vulkar","karnolith","aeralon","obsidiannexus","enki","anu","jachin","boaz"]; // generated from shared/monstars.mjs SPECIES order
+const NAMES = ["cindercub","mossprout","ripplefin","voltwing","duskhorn","pebblit","frostuft","bloomtail","soloryx","seraphon","psyvolt","blazebuck","cinderwyrm","pyrofinch","magmole","emberjack","coralisk","bubblyn","clawtide","abyssquid","wavewing","thornox","fernling","mantiseed","acornaut","lilypadra","zapurr","ohmoth","voltusk","joltail","gloomwisp","nocturrow","shadefang","hexmask","quarrox","fossilith","geodillo","cragcrab","glacielk","snowpuff","icicrow","rimewyrm","cometail","lunaroo","orbitron","mindmoth","oracub","prismeye","toxitoad","mycospore","stingrex","viperoot","gearhound","rivetbot","bladewing","ironshell","zephyrkit","galeon","whirlwisp","drakelet","skyrex","aurielle","valkyra","nimbiel","aeonox","anuvax","enlilor","enkiryn","inannox","utuflare","nannamoth","marduzar","tiamaw","ninhurra","lamassor","shedulon","apkalith","anzurok","humbaroth","pazuzar","mushussar","nergalith","ereshkyl","nabuscribe","ziggurok","semyazar","azazelith","armarok","baraqion","kokabyx","tamiren","ramielon","danelith","ezeqor","sarielle","shamsor","arakor","penemyr","nephilox","grigoran","ophanex","irinyx","eyelurk","gazewing","vigilon","nyxara","serqeth","kaelor","lumiyah","thothex","khonsar","selenox","amunrah","azarath","setekh","horuskai","neferion","ptahmos","khepron","osirak","isisra","rasolar","anuket","anupex","nefertek","ninshara","kingaru","lahmuron","gulani","zababor","shalira","nisabel","ninurtax","solarch","voltaris","gravitas","aegiron","nightvale","blazewing","magmara","tidebreaker","coralon","hailstrike","frostbyte","quakefist","bouldra","galeforce","vortexa","thornheart","verdantia","nebulor","comettra","mindlock","psyra","steelbrand","ferronix","shadowstep","duskara","joltrix","ampere","drakonis","runeguard","sentrion","tidewen","marovek","granitus","terrala","pyreska","emberon","zephyrine","aerokai","voltessa","thundrik","tempestro","aurorex","titanor","phantomir","pyronyx","chronar","stormvane","bulwarkus","venomaw","quasarion","gorrath","starlara","lumivra","frostelle","blazara","sylphra","galdris","skyvar","windrik","aeromar","cyrran","aerisa","sylvane","zephra","windara","skylis","breezo","nimbra","cirrus","aeralyn","zephyl","tidegale","mistral","rainor","oceara","glacia","dustan","rockwen","sandor","terrai","quarra","emberwind","ashra","blazor","flarissa","pyrrin","voltair","sparra","thundro","zappira","boltan","covo","cova","aquari","rokko","blazen","gusti","voltz","kena","aurelia","amyah","dashi","bolo","swish","kapri","nyla","verdo","bunzo","tigo","vikko","noxx","anpurak","wepwarr","khemtek","duatron","selqira","isetra","ptahrex","khnumek","apisor","wadjeth","terrok","zephar","tydal","ignar","azaelion","spira","aerix","bouldar","nerin","zuri","verdex","akena","azaelionvoid","azmara","kaelion","malakar","nymara","solarius","zayron","pyrelion","glacion","rosalis","thalassa","dawnward","verdantcrown","suncresttide","amethystlynx","cinderblade","verdantfang","lionregent","cyanshade","sunpharaoh","orbitranger","reactoralchemist","stormcaller","crimsonronin","crownstreet","halosentinel","emberwarden","nerida","ignessa","terrasa","zephyra","etheria","eclipsesovereign","tideweaver","emberweaver","voltweaver","stoneweaver","haloslinger","sarielthewatcher","neraththenephilim","enkartheanunnaki","thornmaw","cinderwing","crimsonharrow","briarcoil","abysssiren","brineviper","gildedasp","nulllancer","rifttalon","hydramatron","icebackravager","paleclaw","sableossuary","lanternreaper","briarinquisitor","ashscalebulwark","rimeforgedsentinel","stormhornrevenant","whitehorncolossus","goldendreadchimera","rikkolo","terra","pyra","zephyria","nexus","vulkar","karnolith","aeralon","obsidiannexus","enki","anu","jachin","boaz","godparticle"]; // generated from shared/monstars.mjs SPECIES order
 const W = 320, H = 180, K = 1 / 3; // world (960x540) -> logical pixels; the canvas is 2x (640x360) so sprites keep fine detail
 const CW = 960, CH = 540, Z = 3, U = Z / 2; // U scales hand-tuned canvas-pixel sizes from the old 640 canvas
 const SPR = 0.95; // 96px battle sprites are drawn at ~65px tall on the 960 canvas (Ultimate stage)
@@ -361,6 +361,7 @@ function createRenderer(canvas, arena) {
     if (ev.type === 'guard') { const f = snap.f[ev.side]; if (!f) return; say(f.x * K, f.y * K - 46, (ev.name || 'GUARD').toUpperCase(), GUARD_COL[ev.k] || '#48d0ff', 1.2, 5); if (ev.k === 'barrier') wave(f.x * K, f.y * K, '#48d0ff', 140); return; }
     if (ev.type === 'blocked') { const v = snap.f[ev.victim]; if (!v) return; say(v.x * K, v.y * K - 30, ev.guard === 'reflect' ? 'REFLECTED!' : 'BLOCKED!', '#48d0ff', 1.1, 7); wave(v.x * K, v.y * K - 6, '#48d0ff', 70); star(v.x * K, v.y * K - 10, '#bfefff', 50, 12); return; }
     if (ev.type === 'status') { const f = snap.f[ev.side]; if (f) say(f.x * K, f.y * K - 44, ev.label, STATUS_COL[ev.k] || '#ffffff', 1.3, 5); return; }
+    if (ev.type === 'bigbang') { banner = { txt: 'BIG BANG', t: 1.8, side: ev.side }; say(ev.x * K, ev.y * K - 80, 'A NEW UNIVERSE IS BORN', '#f0c0ff', 2, 9); shake = Math.max(shake, 0.4); return; }
     if (ev.type === 'orb') { const f = snap.f[ev.side]; banner = { txt: (ev.name || 'SPIRIT ORB').toUpperCase(), t: 1.5, side: ev.side }; flash = Math.max(flash, 0.3);
       if (f) { say(f.x * K, f.y * K - 70, 'SPIRIT ORB RELEASED!', '#bff6ff', 1.4, 8); wave(f.x * K, f.y * K + 6, '#5ad8ff', 150); } return; }
     if (ev.type === 'skybreak') { const X0 = ev.x * K * Z, Y0 = ev.y * K * Z + 22 * U; fx.push({ k: 'skyb', x: X0, y: Y0, life: 1.1, max: 1.1, seed: Math.random() * 9 });
@@ -404,18 +405,19 @@ function createRenderer(canvas, arena) {
   // ---------- fighters (drawn at full 640x360 resolution) ----------
   // 3D saber-bearers and elemental benders: drawn from their own models at the same size as COVO's (head to feet = 0.9 of the old sprite box). Falls back to the flat picture while the model loads.
   const NEWCOL = {"dawnward": "#58b8ff", "verdantcrown": "#f2c230", "suncresttide": "#5aa8ff", "amethystlynx": "#a050ff", "cinderblade": "#d83a2a", "verdantfang": "#3adf5a", "lionregent": "#e8b030", "cyanshade": "#28e0ff", "sunpharaoh": "#ffd23a", "orbitranger": "#ff9a3a", "reactoralchemist": "#76ff2a", "stormcaller": "#8ae0ff", "crimsonronin": "#d82a3a", "crownstreet": "#f2c230", "halosentinel": "#fff2b0", "emberwarden": "#ff7a1a"}; // main colours of the Covo-style fighters (their shot looks)
-  NEWCOL.jachin = '#7ae8ff'; NEWCOL.boaz = '#9a3aff';
+  NEWCOL.jachin = '#7ae8ff'; NEWCOL.boaz = '#9a3aff'; NEWCOL.godparticle = '#c060ff';
   const ANGEL = n => !!window.PMAngel?.has(n); // Jachin and Boaz: they fly on four wings and glow on their own
   const ELEM = new Set(['aquari', 'rokko', 'blazen', 'gusti']);
   const DISC = { rikkolo: { c: '#ffd23a', c2: '#fff6b0', k: 'orb' }, tydal: { c: '#35c8ff', c2: '#dff8ff', k: 'orb' }, terrok: { c: '#b08a50', c2: '#f0d8a8', k: 'rock' }, ignar: { c: '#ff5a1a', c2: '#ffd040', k: 'flame' }, zephar: { c: '#c8f4ff', c2: '#ffffff', k: 'blade' }, voltz: { c: '#ffd23f', c2: '#6ab8ff', k: 'bolt' },
     terra: { c: '#4aa83a', c2: '#e0c070', k: 'rock' }, pyra: { c: '#ff3a1a', c2: '#ffc040', k: 'flame' }, zephyria: { c: '#9ae8ff', c2: '#ffffff', k: 'blade' }, nexus: { c: '#a050ff', c2: '#ffffff', k: 'orb', five: true },
     vulkar: { c: '#ff5a10', c2: '#ffe060', k: 'flame' }, karnolith: { c: '#8a6a3a', c2: '#9adf4a', k: 'rock' }, aeralon: { c: '#bfefff', c2: '#ffffff', k: 'blade' }, obsidiannexus: { c: '#2a0a3a', c2: '#c080ff', k: 'shard', five: true, lance: true }, anu: { c: '#ff1a2a', c2: '#b050ff', k: 'bolt' },
-    jachin: { c: '#7ae8ff', c2: '#fff6c0', k: 'orb' }, boaz: { c: '#8a2aff', c2: '#ffc23a', k: 'orb' } };
+    jachin: { c: '#7ae8ff', c2: '#fff6c0', k: 'orb' }, godparticle: { c: '#c060ff', c2: '#ffffff', k: 'orb' }, boaz: { c: '#8a2aff', c2: '#ffc23a', k: 'orb' } };
   const FIVE = ['#35b8ff', '#ff5a1a', '#c8a060', '#e8f8ff', '#b060ff']; // Nexus: water, fire, earth, wind, lightning
   const RUN3D = new Set(['terra', 'pyra', 'zephyria', 'nexus', 'vulkar', 'karnolith', 'aeralon', 'obsidiannexus', 'enki', 'anu']);
-  const RIG3D = n => !ANIM[n] && !!(window.PMCreature?.has(n) || window.PMAngel?.has(n) || window.PMBoss?.has(n) || window.PMChosen?.has(n) || window.PMGirl?.has(n) || (ELEM.has(n) && window.PMElemental));
+  const RIG3D = n => !ANIM[n] && !!(window.PMCreature?.has(n) || window.PMAngel?.has(n) || window.PMParticle?.has(n) || window.PMBoss?.has(n) || window.PMChosen?.has(n) || window.PMGirl?.has(n) || (ELEM.has(n) && window.PMElemental));
   function draw3D(n, f, i, opt, now, x, y, h, col) {
     if (window.PMCreature?.has(n)) return window.PMCreature.ready(n) && window.PMCreature.draw(ctx, x, y, h, f, col, { name: n, i, now: opt.now, faint: opt.faint }); // wild creatures: their own body-type rig
+    if (window.PMParticle?.has(n)) return window.PMParticle.ready(n) && window.PMParticle.draw(ctx, x, y, h, f, col, { name: n, i, now: opt.now, faint: opt.faint });
     if (window.PMAngel?.has(n)) return window.PMAngel.ready(n) && window.PMAngel.draw(ctx, x, y, h, f, col, { name: n, i, now: opt.now, faint: opt.faint });
     if (window.PMBoss?.has(n)) return window.PMBoss.ready(n) && window.PMBoss.draw(ctx, x, y, h, f, col, { name: n, i, now: opt.now, faint: opt.faint });
     if (window.PMGirl?.has(n)) return window.PMGirl.ready(n) && window.PMGirl.draw(ctx, x, y, h, f, col, { name: n, i, now: opt.now, faint: opt.faint });
@@ -534,7 +536,8 @@ function createRenderer(canvas, arena) {
       for (let k = 0; k < 3; k++) { const a2 = now * 9 + k * 2.1, r2 = sz * 0.6; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2 * U; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a2) * r2 * 0.5 + (Math.random() - 0.5) * 6, hy + Math.sin(a2) * r2 * 0.3); ctx.lineTo(hx + Math.cos(a2) * r2, hy + Math.sin(a2) * r2 * 0.5); ctx.stroke(); }
       ctx.restore(); window.PMEnergy.orb(ctx, hx, hy, 0, sz, '#9ad8ff', '#ffffff', 'bolt', now * 1000, i);
     }
-    if (f.cg > 0 && ANGEL(NAMES[f.s])) { const DC = DISC[NAMES[f.s]], c = f.cg; // the angel's power gathers between his wings: threads of light stream in from all around
+    if (f.cg > 0 && NAMES[f.s] === 'godparticle') { if (Math.random() < 0.9) { const a2 = Math.random() * 6.283, R2 = dw * (1 + Math.random() * 0.6); part((X + ox + Math.cos(a2) * R2) / Z, (Y + oy - dh * 0.6 + Math.sin(a2) * R2 * 0.6) / Z, -Math.cos(a2) * R2 / Z * 2.4, -Math.sin(a2) * R2 * 0.6 / Z * 2.4, 0.4, Math.random() < 0.5 ? '#c060ff' : '#ffffff', 1, 0); } }
+    else if (f.cg > 0 && ANGEL(NAMES[f.s])) { const DC = DISC[NAMES[f.s]], c = f.cg; // the angel's power gathers between his wings: threads of light stream in from all around
       for (let k = 0; k < 2; k++) if (Math.random() < 0.5 + c * 0.4) { const a2 = Math.random() * 6.283, R2 = dw * (0.9 + Math.random() * 0.5), cx2 = X + ox, cy2 = Y + oy - dh * 0.72;
         part((cx2 + Math.cos(a2) * R2) / Z, (cy2 + Math.sin(a2) * R2 * 0.6) / Z, -Math.cos(a2) * R2 / Z * 2.2, -Math.sin(a2) * R2 * 0.6 / Z * 2.2, 0.45, Math.random() < 0.5 ? DC.c : DC.c2, 1, 0); } }
     else if (f.cg > 0 && DISC[NAMES[f.s]] && !AN && window.PMEnergy) { // the charge disc: an element disc hovers by the planted hand and charges into a ball that keeps growing (Rikkolo gold, Tydal water, Terrok stone, Ignar fire, Zephar wind)
@@ -692,7 +695,7 @@ function createRenderer(canvas, arena) {
     const k = f.st, cx = X, cy = Y - dh / 2, t = now / 1000;
     if (f.rc && !k) label('RECOVERING', X, Y - dh - 18 * U, '#ffd84a');
     if (!k) return;
-    label(({ paralyze: 'PARALYZED', freeze: 'FROZEN', burn: 'BURNED', poison: 'POISONED', root: 'ENTANGLED', stun: 'STUNNED', confuse: 'CONFUSED', lift: 'LEVITATED', whirl: 'TORNADO!', daze: 'DAZED', soak: 'SWEPT AWAY', dazzle: 'DAZZLED', weaken: 'CURSED', mark: 'WATCHED', trance: 'ENTRANCED' })[k], X, Y - dh - 18 * U, STATUS_COL[k]);
+    label(({ paralyze: 'PARALYZED', freeze: 'FROZEN', burn: 'BURNED', poison: 'POISONED', root: 'ENTANGLED', stun: 'STUNNED', confuse: 'CONFUSED', lift: 'LEVITATED', whirl: 'TORNADO!', daze: 'DAZED', soak: 'SWEPT AWAY', dazzle: 'DAZZLED', weaken: 'CURSED', mark: 'WATCHED', trance: 'ENTRANCED', mass: 'CRUSHING MASS' })[k], X, Y - dh - 18 * U, STATUS_COL[k]);
     ctx.save();
     if (k === 'freeze') { // encased in a block of ice
       ctx.globalAlpha = 0.55; ctx.fillStyle = '#bfefff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * U;
@@ -724,6 +727,10 @@ function createRenderer(canvas, arena) {
       const ey = Y - dh - 30 * U, o = 0.6 + Math.sin(t * 5) * 0.4; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#6a5ab0'; ctx.lineWidth = 2.5 * U;
       ctx.beginPath(); ctx.ellipse(cx, ey, 16 * U, 9 * U * o, 0, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#2a4ab0'; ctx.beginPath(); ctx.arc(cx, ey, 5 * U * o, 0, 6.283); ctx.fill();
       ctx.globalCompositeOperation = 'lighter'; glowAt(cx, ey, 30 * U, '#a8c8ff', 0.5);
+    } else if (k === 'mass') { // God Particle's crushing mass: the field drags it down, violet rings pressing it to the ground
+      ctx.globalCompositeOperation = 'lighter'; for (let n = 0; n < 3; n++) { const u = ((t * 0.8 + n / 3) % 1), yy = Y - dh * (1 - u) * 0.9; ctx.strokeStyle = n % 2 ? '#ff6ad8' : '#b050ff'; ctx.globalAlpha = 0.8 * u; ctx.lineWidth = 3 * U;
+        ctx.beginPath(); ctx.ellipse(cx, yy, dw * (0.7 - u * 0.15), 9 * U * (0.6 + u * 0.4), 0, 0, 6.283); ctx.stroke(); }
+      glowAt(cx, Y - 4 * U, dw * 0.8, '#7a1aff', 0.45);
     } else if (k === 'trance') { // Boaz's trance: violet hypnotic rings turn around it, a gold eye-sigil above, chains of light hold it
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (let n = 0; n < 3; n++) { const rr = dw * (0.45 + n * 0.14), ph = t * (n % 2 ? -2.4 : 2.8) + n; ctx.strokeStyle = n === 1 ? '#ffc23a' : '#b060ff'; ctx.globalAlpha = 0.75 - n * 0.15; ctx.lineWidth = (3 - n * 0.6) * U;
@@ -829,6 +836,12 @@ function createRenderer(canvas, arena) {
             for (let u = 0; u <= 1.0001; u += 0.1) { const w2 = Math.sin(u * 7 + now / 80 + k * 2.1) * 3, bx = x - Math.cos(a) * 30 * u - Math.sin(a) * w2, by2 = y - Math.sin(a) * 30 * u + Math.cos(a) * w2; u ? ctx.lineTo(bx, by2) : ctx.moveTo(bx, by2); } ctx.stroke(); }
           ctx.restore(); window.PMEnergy.orb(ctx, x, y, a, 40, '#b050ff', '#3aff8a', 'orb', now, p.id || 0); return; }
       window.PMEnergy.orb(ctx, x, y, a, 48, '#ff1a2a', '#ff8a8a', 'blade', now, p.id || 0); return; }
+    if (NAMES[p.sid] === 'godparticle' && !(p.cg >= 0.12)) { // Higgs Thread: a strand of living light, a bright bead at its tip; or a beam-fed Mass Collapse bead
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for (let k = 0; k < 4; k++) { ctx.strokeStyle = ['#ffffff', '#ff6ad8', '#b050ff', '#8a40ff'][k]; ctx.lineWidth = k ? 1.3 : 0.9; ctx.globalAlpha = 0.85; ctx.beginPath();
+        for (let u = 0; u <= 1.0001; u += 0.08) { const w2 = Math.sin(u * 9 + now / 70 + k * 1.6) * (2 + k) * u, bx = x - Math.cos(a) * 44 * u - Math.sin(a) * w2, by2 = y - Math.sin(a) * 44 * u + Math.cos(a) * w2; u ? ctx.lineTo(bx, by2) : ctx.moveTo(bx, by2); } ctx.stroke(); }
+      ctx.restore(); window.PMEnergy?.orb(ctx, x, y, a, 30, '#c060ff', '#ffffff', 'orb', now, p.id || 0);
+      if (Math.random() < 0.7) part(x - Math.cos(a) * 18, y - Math.sin(a) * 18, -Math.cos(a) * 12, -4, 0.5, Math.random() < 0.5 ? '#ff6ad8' : '#ffffff', 1, 10); return; }
     if (ANGEL(NAMES[p.sid]) && !(p.cg >= 0.12) && angelShot(p, x, y, a, now)) return;
     if (NAMES[p.sid] === 'enki' && window.PMEnergy) { window.PMEnergy.orb(ctx, x, y, a, 46, '#bfe8ff', '#ffffff', 'blade', now, p.id || 0); return; } // Gale Palm: a ring of compressed air
     if (DISC[NAMES[p.sid]] && p.cg >= 0.12 && p.k === 'basic' && window.PMEnergy) { const DC = DISC[NAMES[p.sid]]; // a charged blast: the big element ball (water, stone, fire, wind or gold)
@@ -1053,7 +1066,25 @@ function createRenderer(canvas, arena) {
       ctx.restore(); if (u < 0.12) { flash = Math.max(flash, 0.55); shake = Math.max(shake, 0.55); } }
     LOG();
   }
+  function bigBang(e, lt, now) { // God Particle: all light collapses to one point, then a new universe bursts out
+    const S2 = STY.strike, gx = (e.gx || e.x) * K * Z, gy = ((e.gy || e.y) * K - 20) * Z, tt = now / 1000;
+    FULL(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    if (lt < S2.hitAt) { const u = Math.max(0, (lt + 0.55) / (S2.hitAt + 0.55)), R = (420 * (1 - u) + 10) * U;
+      for (let k = 0; k < 28; k++) { const a = k * 0.2244 + tt * 0.6, r1 = R * (1 + (k % 3) * 0.15), r2 = r1 * 0.25; ctx.strokeStyle = k % 4 ? '#b050ff' : '#ffffff'; ctx.globalAlpha = 0.5 * u + 0.2; ctx.lineWidth = (k % 4 ? 1.4 : 2) * U;
+        ctx.beginPath(); ctx.moveTo(gx + Math.cos(a) * r1, gy + Math.sin(a) * r1 * 0.6); ctx.quadraticCurveTo(gx + Math.cos(a + 0.5) * r1 * 0.6, gy + Math.sin(a + 0.5) * r1 * 0.35, gx + Math.cos(a) * r2, gy + Math.sin(a) * r2 * 0.6); ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.beginPath(); ctx.arc(gx, gy, (8 + u * 26) * U, 0, 7); ctx.fill(); // the singularity
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#ff6ad8'; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.arc(gx, gy, (10 + u * 28) * U, tt * 4, tt * 4 + 5); ctx.stroke(); }
+    else { const u = Math.min(1, (lt - S2.hitAt) / (S2.dur - S2.hitAt));
+      ctx.restore(); window.PMEnergy?.burst(ctx, gx, gy, (260 + u * 260) * U, '#c060ff', '#ffffff', u, now); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 4; k++) { const R = (30 + u * (300 + k * 90)) * U; ctx.globalAlpha = (1 - u) * (1 - k * 0.2); ctx.strokeStyle = ['#ffffff', '#ff6ad8', '#b050ff', '#7ad8ff'][k]; ctx.lineWidth = (10 - k * 2) * U * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(gx, gy, R, R * 0.45, 0, 0, 6.283); ctx.stroke(); }
+      for (let k = 0; k < 40; k++) { const a = k * 0.157 + e.id, L = (60 + u * 420) * U * (0.6 + (k % 5) * 0.12); ctx.globalAlpha = (1 - u) * 0.8; ctx.strokeStyle = k % 3 ? '#b050ff' : '#ffffff'; ctx.lineWidth = 1.5 * U;
+        ctx.beginPath(); ctx.moveTo(gx + Math.cos(a) * L * 0.3, gy + Math.sin(a) * L * 0.18); ctx.quadraticCurveTo(gx + Math.cos(a + 0.3) * L * 0.7, gy + Math.sin(a + 0.3) * L * 0.4, gx + Math.cos(a) * L, gy + Math.sin(a) * L * 0.55); ctx.stroke(); }
+      if (u < 0.15) { flash = Math.max(flash, 0.9); shake = Math.max(shake, 0.8); } }
+    ctx.restore(); LOG();
+  }
   function effect(e, lt, now) {
+    if (e.bb) { bigBang(e, lt, now); return; }
+    if (e.st === 'strike' && e.ra === 1) return; // (an invisible marker: the heal of the Big Bang)
     if (e.ob) { orbBlast(e, lt, now); return; }
     if (e.eb) { enkiBlast(e, lt, now); return; }
     if (window.PMEnergy && e.st === 'strike' && !(e.fg || e.iw || e.hb || e.tw || e.ls || e.hs || e.bs)) { // a ground strike: a 3D eruption of the Monstar's element under the rival
@@ -1249,7 +1280,7 @@ function createRenderer(canvas, arena) {
         const bx = pk.x * K, by = pk.y * K - 6 + Math.sin(now / 250) * 2;
         ellipse(bx, pk.y * K + 4, 6, 2, '#00000044'); disc(bx, by, 7, '#ff5aa8'); disc(bx - 2, by - 2, 4, '#ff9cd8'); px(bx - 1, by - 4, 2, 7, '#ffffff'); px(bx - 4, by - 1, 8, 2, '#ffffff');
       }
-      for (const e of cur.e || []) if (e.st === 'strike' && !e.ob && e.t + lagged >= 0) effect(e, e.t + lagged, now);
+      for (const e of cur.e || []) if (e.st === 'strike' && !e.ob && !e.bb && e.t + lagged >= 0) effect(e, e.t + lagged, now);
       full();
       // squad matches: the teammates and rivals not being controlled are drawn too (cur.x)
       const list = cur.f.map((f, i) => ({ f, p: prev?.f?.[i], i, you: i === view.you, extra: false }));
@@ -1264,7 +1295,7 @@ function createRenderer(canvas, arena) {
       if (view.capture) captureFx(view.capture, cur, now);
       if (introP < 1) for (const o of list) introFx(o, introP, view, now);
       logical();
-      for (const e of cur.e || []) if ((e.st !== 'strike' || e.ob) && e.t + lagged >= 0) effect(e, e.t + lagged, now);
+      for (const e of cur.e || []) if ((e.st !== 'strike' || e.ob || e.bb) && e.t + lagged >= 0) effect(e, e.t + lagged, now);
       for (const p of cur.p || []) { const pp = prev?.p?.find(o => o.id === p.id); projectile(p, (pp ? pp.x + (p.x - pp.x) * t : p.x) * K, (pp ? pp.y + (p.y - pp.y) * t : p.y) * K, now); }
     }
     drawFx(dt);

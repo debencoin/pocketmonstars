@@ -9,7 +9,7 @@ import { expToNext } from './monstars.mjs';
 // ---------- Tame difficulty: every species its own; the founder's special Monstars hardest of all, each one different ----------
 // 1 = an easy Common, 3 = the hardest. It sets the Bond needed to tame it, how often it backs away while wild, how much raising
 // each level needs, and how much its raised value grows.
-const SPECIAL = { COVO: 3.0, COVA: 2.95, Kena: 2.9, ANU: 3.0, Enki: 2.85, Jachin: 2.9, Boaz: 3.0, 'Obsidian Nexus': 2.95, Rikkolo: 2.65, Voltz: 2.35,
+const SPECIAL = { 'God Particle': 3.0, COVO: 3.0, COVA: 2.95, Kena: 2.9, ANU: 3.0, Enki: 2.85, Jachin: 2.9, Boaz: 3.0, 'Obsidian Nexus': 2.95, Rikkolo: 2.65, Voltz: 2.35,
   Vulkar: 2.55, Karnolith: 2.6, Aeralon: 2.5, Terra: 2.3, Pyra: 2.35, Zephyria: 2.4, Nexus: 2.5 };
 const TIER_D = { Common: 1.0, Uncommon: 1.15, Rare: 1.35, Epic: 1.6, Mythic: 1.9, Divine: 2.1 };
 export function difficultyOf(sp) {

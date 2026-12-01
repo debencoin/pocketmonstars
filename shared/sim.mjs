@@ -117,7 +117,7 @@ export const ARENA_COUNT = 5; // 0 Thunderstorm Citadel (lightning), 1 Inferno R
 // What a power does to the Monstar it hits (special moves always, basic moves 15% of the time).
 // stop = can't move, act = can't attack, slow = speed multiplier, dot = % max HP per second, lift = carried around in the air.
 // The four starter Element Masters: a charged blast (held at least 30% of the way) fires twice as many shots
-const TWIN_CHARGE = new Set(['Terrok', 'Zephar', 'Tydal', 'Ignar', 'Terra', 'Pyra', 'Zephyria', 'Nexus', 'Vulkar', 'Karnolith', 'Aeralon', 'Obsidian Nexus', 'ANU', 'Jachin', 'Boaz']); // + the Quartet and the Ultimate Warriors
+const TWIN_CHARGE = new Set(['Terrok', 'Zephar', 'Tydal', 'Ignar', 'Terra', 'Pyra', 'Zephyria', 'Nexus', 'Vulkar', 'Karnolith', 'Aeralon', 'Obsidian Nexus', 'ANU', 'Jachin', 'Boaz', 'God Particle']); // + the Quartet and the Ultimate Warriors
 export const STATUS = Object.freeze({
   paralyze: { label: 'PARALYZED', dur: 1.8, slow: 0.35, fail: 0.4 },
   freeze: { label: 'FROZEN', dur: 1.3, stop: true, act: true },
@@ -133,6 +133,7 @@ export const STATUS = Object.freeze({
   dazzle: { label: 'DAZZLED', dur: 2.0, slow: 0.7, fail: 0.25 },
   weaken: { label: 'CURSED', dur: 3.5, out: 0.65 },     // Anunnaki curse: deals 35% less damage
   mark: { label: 'WATCHED', dur: 3.5, in: 1.25 },       // Watcher's gaze: takes 25% more damage
+  mass: { label: 'CRUSHING MASS', dur: 3.0, slow: 0.3, in: 1.18 }, // God Particle: given crushing mass, it can barely move and takes 18% more damage
   trance: { label: 'ENTRANCED', dur: 2.2, stop: true, act: true, in: 1.2 }, // Boaz: held floating in a trance, helpless, takes 20% more damage
 });
 export const TYPE_STATUS = Object.freeze({ SPARK: 'paralyze', FROST: 'freeze', EMBER: 'burn', DRACO: 'burn', VENOM: 'poison', GROVE: 'root',
@@ -333,6 +334,11 @@ function megaShot(m, f, foe, events) {
     gx: clamp(x, 40, ARENA.w - 40), gy: clamp(y, BOUNDS.y0, BOUNDS.y1), t: 0, dur: S.dur, hit: false, nextTick: 0, thrown: 0, bolted: false, pw: P, mega: true, ...extra }); };
   if (k === 'barrage') { for (let i = 0; i < 7; i++) { const a = Math.atan2(f.fy, f.fx) + (i - 3) * 0.16, sp = STYLES.projectile.speed * 1.1;
     m.projectiles.push({ id: m.nextId++, owner: f.side, by: f, kind: 'special', style: 'projectile', type: f.type, sid: f.speciesId, x: f.x + Math.cos(a) * 36, y: f.y + Math.sin(a) * 36, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 16, life: 1.4, hitDone: false, missDone: false, pw: P * 0.38, homing: true }); } }
+  else if (k === 'bigbang') { // God Particle's Big Bang: all light collapses to one point on the rival, then a new universe bursts out of it
+    const sx = foe.x, sy = foe.y; events.push({ type: 'bigbang', side: f.side, x: Math.round(sx), y: Math.round(sy) });
+    fx(sx, sy, 'strike', { t: -0.55, rad: 230 * sz, pw: P * 1.15, track: true, trackRate: 3, crit: true, bb: 1,
+      then: (v, ev) => { if (v.hp > 0) applyStatus(m, v, 'stun', f, ev, 1.3); } });
+    fx(f.x, f.y, 'strike', { t: -0.55, rad: 1, pw: 0, selfHeal: 0.2 }); }
   else if (k === 'skybreak') { // Jachin's Skybreak Edict: a storm of wind and gold feathers bursts out of him and hurls every rival away, blinded
     events.push({ type: 'skybreak', side: f.side, x: Math.round(f.x), y: Math.round(f.y) });
     for (const v of rivalsOf(m, f.side)) { const d = Math.hypot(v.x - f.x, v.y - f.y); if (d > 380 * sz) continue;
@@ -632,7 +638,7 @@ export const INTRO_SECONDS = 1.3;
 export const AURA_FORMS = Object.freeze([null,
   { name: 'Aura I', col: '#ffd23f', lv: 3, dmg: 1.2, spd: 1.12, dur: 10 }, { name: 'Aura II', col: '#b45aff', lv: 10, dmg: 1.32, spd: 1.16, dur: 11 },
   { name: 'Aura III', col: '#3aff7a', lv: 25, dmg: 1.45, spd: 1.2, dur: 12 }, { name: 'Aura IV', col: '#ff3b3b', lv: 50, dmg: 1.6, spd: 1.25, dur: 13 },
-  { name: 'Aura V', col: '#f4fbff', lv: 80, dmg: 1.8, spd: 1.32, dur: 14 }, 'Jachin', 'Boaz']);
+  { name: 'Aura V', col: '#f4fbff', lv: 80, dmg: 1.8, spd: 1.32, dur: 14 }, 'Jachin', 'Boaz', 'God Particle']);
 export const auraTier = level => AURA_FORMS.reduce((t, f, i) => (f && level >= f.lv ? i : t), 0);
 function ascend(m, f, events) {
   const tier = auraTier(f.level);
@@ -806,7 +812,7 @@ export function snapshot(m) {
     sq: m.squad ? 1 : 0, lim: m.limit, pk: m.pickups.map(q => ({ id: q.id, x: r(q.x), y: r(q.y), k: q.k, l: r(q.life) })), gs: GAME_SPEED * (m.pace || 1),
     p: m.projectiles.map(p => ({ id: p.id, o: p.owner, k: p.kind, st: p.style, ty: p.type, sid: p.sid, x: r(p.x), y: r(p.y), vx: Math.round(p.vx), vy: Math.round(p.vy), r: p.r, lt: p.lt ? 1 : 0, w: p.wait > 0 ? 1 : 0, lk: p.look || null, cg: p.chg || 0 })),
     e: m.effects.map(e => ({ id: e.id, o: e.owner, k: e.kind, st: e.style, ty: e.type, sid: e.sid, x: r(e.x), y: r(e.y), dx: r(e.dx * 100) / 100, dy: r(e.dy * 100) / 100,
-      gx: r(e.gx), gy: r(e.gy), t: Math.round(e.t * 100) / 100, d: e.dur, ra: e.rad || 0, wd: e.wid || 0, mg: e.mega ? 1 : 0, ls: e.ls ? 1 : 0, tw: e.tw ? 1 : 0, hs: e.hs ? 1 : 0, bs: e.bs ? 1 : 0, fg: e.fg ? 1 : 0, iw: e.iw ? 1 : 0, hb: e.hb ? 1 : 0, eb: e.eb ? 1 : 0, gv: e.gs ? 1 : 0, ob: e.ob ? 1 : 0 })),
+      gx: r(e.gx), gy: r(e.gy), t: Math.round(e.t * 100) / 100, d: e.dur, ra: e.rad || 0, wd: e.wid || 0, mg: e.mega ? 1 : 0, ls: e.ls ? 1 : 0, tw: e.tw ? 1 : 0, hs: e.hs ? 1 : 0, bs: e.bs ? 1 : 0, fg: e.fg ? 1 : 0, iw: e.iw ? 1 : 0, hb: e.hb ? 1 : 0, eb: e.eb ? 1 : 0, gv: e.gs ? 1 : 0, ob: e.ob ? 1 : 0, bb: e.bb ? 1 : 0 })),
     sm: (m.summons || []).map(q => ({ sd: q.side, s: q.sid, x: r(q.x), y: r(q.y), fx: r(q.fx * 100) / 100, fy: r(q.fy * 100) / 100, mv: q.mv ? 1 : 0, ct: Math.round(q.ct * 100) / 100, l: Math.round(q.life * 10) / 10 })) };
 }
 

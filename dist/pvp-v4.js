@@ -390,7 +390,7 @@ function buildMoves(meSid, foeSid) {
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault()); });
 }
 const cdMax = { b: 1, s: 1, d: 1, g: 1 };
-const ST_LABEL = { paralyze: 'PARALYZED', freeze: 'FROZEN', burn: 'BURNED', poison: 'POISONED', root: 'ENTANGLED', stun: 'STUNNED', confuse: 'CONFUSED', lift: 'LEVITATED', soak: 'SWEPT AWAY', dazzle: 'DAZZLED', weaken: 'CURSED', mark: 'WATCHED' };
+const ST_LABEL = { paralyze: 'PARALYZED', freeze: 'FROZEN', burn: 'BURNED', poison: 'POISONED', root: 'ENTANGLED', stun: 'STUNNED', confuse: 'CONFUSED', lift: 'LEVITATED', soak: 'SWEPT AWAY', dazzle: 'DAZZLED', weaken: 'CURSED', mark: 'WATCHED', trance: 'ENTRANCED', mass: 'CRUSHING MASS' };
 function updateStatus(k, f) { const el = q('pvSt' + k); if (!el) return; const t = f.st ? ST_LABEL[f.st] : f.rc ? 'RECOVERING' : ''; if (el.textContent !== t) { el.textContent = t; el.className = 'hb-st' + (f.st ? ' s-' + f.st : ''); } }
 function updateMoves(f) {
   const grid = q('pvMGrid'); if (!grid || !f) return;
